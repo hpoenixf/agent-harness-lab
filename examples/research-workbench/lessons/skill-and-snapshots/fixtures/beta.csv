@@ -1,0 +1,12 @@
+kind,key,value
+meta,shareClass,LAB-B
+meta,currency,LAB
+meta,asOf,2026-10-31
+meta,indexUnit,total-return-index
+meta,feeBps,10
+observation,2026-10-01,200
+observation,2026-10-31,206
+holding,Sample A,4000
+holding,Sample B,6000
+sector,"Technology, Hardware",4000
+sector,Other,6000

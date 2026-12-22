@@ -1,0 +1,19 @@
+{
+  "shareClass": "LAB-A",
+  "currency": "LAB",
+  "asOf": "2026-10-31",
+  "indexUnit": "total-return-index",
+  "feeBps": 20,
+  "observations": {
+    "2026-10-01": 100,
+    "2026-10-31": 108
+  },
+  "holdingsBps": {
+    "Sample A": 6000,
+    "Sample B": 4000
+  },
+  "sectorsBps": {
+    "Technology, Hardware": 5000,
+    "Other": 5000
+  }
+}

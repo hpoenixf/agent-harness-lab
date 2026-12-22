@@ -7,6 +7,7 @@
 | [最小文档比较](examples/document-desk/) | 从工具循环到第一份报告，无第三方依赖 |
 | [研究工作台](examples/research-workbench/) | 扩展、并行读取、上下文、记忆、引用、附件、后台、恢复、观测与交付检查，无第三方依赖 |
 | [离线交付与独立评分](examples/replay-lab/) | 把已保存的报告复制到另一目录后核验；只改错一页出处，用两个评分规则回放同一回答，均免 Key |
+| [方法卡与两份数据快照](examples/research-workbench/lessons/skill-and-snapshots/) | 区分方法卡建议与宿主授权，检查两期合成快照的缺项、差异与不可比数据 |
 | [只读 MCP](examples/read-page-mcp/) | 真实 SDK 的 stdio 客户端与服务端，需要安装锁定依赖 |
 
 先运行最小示例，结果保存在 `.runs/demo/artifacts/save-report/report.md`：
