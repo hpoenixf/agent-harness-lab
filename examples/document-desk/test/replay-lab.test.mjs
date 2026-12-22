@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { appendFile, cp, mkdtemp, readFile, rm, symlink, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { batch,grade,reportReplay } from '../../replay-lab/score.mjs';
+import { batch,grade,reportReplay,wrongPageCopy,main as scoreCLI } from '../../replay-lab/score.mjs';
 import { exportBundle,verifyBundle } from '../../replay-lab/bundle.mjs';
 import { openDesk,scriptedGateway } from '../src/desk.mjs';
 
@@ -49,4 +49,18 @@ test('export requires a saved receipt, exports only known sources without renumb
  }
  await unlink(join(copy,'report.md'));await symlink(join(dest,'report.md'),join(copy,'report.md'));
  await assert.rejects(verifyBundle(copy,receipt.manifestSha256));assert.equal((await verifyBundle(dest,receipt.manifestSha256)).verified,true);
+});
+
+test('separate editable JSON inputs match built-in demo; persisted wrong-page clone preserves original and line endings',async t=>{
+ const root=await workspace(t);await (await openDesk(root)).drive(scriptedGateway());
+ const path=join(root,'artifacts','save-report','report.md'),target=join(root,'my-wrong-page.md'),orig=await readFile(path,'utf8');
+ const crlf=orig.replaceAll('\n','\r\n');assert.equal(wrongPageCopy(crlf).split('\r\n').length,crlf.split('\r\n').length);
+ await scoreCLI(['make-wrong-page',path,target]);const err=await readFile(target,'utf8');
+ assert.equal(err,wrongPageCopy(orig));assert.equal((await readFile(path,'utf8')),orig);
+ await assert.rejects(scoreCLI(['make-wrong-page',path,target]),e=>e.code==='EEXIST');
+ await assert.rejects(scoreCLI(['make-wrong-page',path,path]),e=>e.code==='EEXIST');
+ assert.equal(reportReplay(orig,err).v2.wrongPage.judgment,'fail');
+ assert.throws(()=>reportReplay(orig,err+'unrelated edit'),/single teaching footnote/);
+ const readJSON=async name=>JSON.parse(await readFile(new URL('../../replay-lab/fixtures/'+name,import.meta.url),'utf8'));
+ assert.deepEqual(grade(await readJSON('roster.json'),await readJSON('answers.json')),grade(batch.roster,batch.results));
 });

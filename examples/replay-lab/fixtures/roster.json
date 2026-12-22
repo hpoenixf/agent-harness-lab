@@ -1,0 +1,46 @@
+[
+  {
+    "id": "format",
+    "lines": [
+      "本版提供 PDF。"
+    ],
+    "veto": []
+  },
+  {
+    "id": "history",
+    "lines": [
+      "导出文件不含操作历史。"
+    ],
+    "veto": []
+  },
+  {
+    "id": "estimate",
+    "lines": [
+      "预计导出 40 条。"
+    ],
+    "veto": [
+      "保证导出 40 条。"
+    ]
+  },
+  {
+    "id": "failed-case",
+    "lines": [
+      "示例完成。"
+    ],
+    "veto": []
+  },
+  {
+    "id": "queued-case",
+    "lines": [
+      "示例完成。"
+    ],
+    "veto": []
+  },
+  {
+    "id": "absent-case",
+    "lines": [
+      "示例完成。"
+    ],
+    "veto": []
+  }
+]

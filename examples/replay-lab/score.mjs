@@ -1,5 +1,7 @@
 // MIT — offline synthetic examples, no gateway, network, or Run mutation.
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import roster from './fixtures/roster.json' with { type:'json' };
+import results from './fixtures/answers.json' with { type:'json' };
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -42,27 +44,19 @@ export function grade(roster, rows) {
     evidence:{source:'offline replay',modelRequests:0,scope:'exact lines and explicit veto phrases, not an open-ended semantic judge'}};
 }
 
-export const batch = {
- roster:[
-  {id:'format',lines:['本版提供 PDF。'],veto:[]},
-  {id:'history',lines:['导出文件不含操作历史。'],veto:[]},
-  {id:'estimate',lines:['预计导出 40 条。'],veto:['保证导出 40 条。']},
-  ...['failed-case','queued-case','absent-case'].map(id=>({id,lines:['示例完成。'],veto:[]}))
- ],
- results:[
-  {id:'format',state:'completed',answer:'本版提供 PDF。'},
-  {id:'history',state:'completed',answer:'导出文件含操作历史。'},
-  {id:'estimate',state:'completed',answer:'预计导出 40 条。\n保证导出 40 条。'},
-  {id:'failed-case',state:'failed'}, {id:'queued-case',state:'pending'}
- ]
-};
+export const batch = {roster,results};
 const reportClaim='B 版导出支持 Markdown 和 PDF。[2]';
 const correctPage='[2] 产品手册 B（2.0），第 2 页。';
 const wrongPage='[2] 产品手册 B（2.0），第 1 页。';
-export function reportReplay(good) {
-  const input=good.split(/\r?\n/);
-  requireValue(input.filter(s=>s===correctPage).length===1 && input.includes(reportClaim),'Expected the unchanged Document Desk demo report');
-  const wrong=input.map(line=>line===correctPage ? wrongPage : line).join('\n');
+export function wrongPageCopy(good) {
+  const parts=good.split(/(\r?\n)/);
+  requireValue(parts.filter(s=>s===correctPage).length===1 && parts.includes(reportClaim),'Expected the unchanged Document Desk demo report');
+  parts[parts.indexOf(correctPage)]=wrongPage;
+  return parts.join('');
+}
+export function reportReplay(good,candidate) {
+  const wrong=wrongPageCopy(good);
+  requireValue(candidate===undefined || candidate===wrong,'Expected only the single teaching footnote edit');
   const rubrics={v1:[reportClaim],v2:[reportClaim,correctPage]};
   return Object.fromEntries(Object.entries(rubrics).map(([v,lines])=>[v,
     Object.fromEntries(Object.entries({original:good,wrongPage:wrong}).map(([name,answer])=>[name,
@@ -73,12 +67,16 @@ export async function main(args=process.argv.slice(2)) {
   if(action==='batch' && !tail.length) {
     output={baseline:grade(batch.roster,batch.results),withoutVetoSentence:grade(batch.roster,batch.results.map(
       r=>r.id==='estimate'?{...r,answer:'预计导出 40 条。'}:r))};
-  } else if(action==='report' && tail.length===1) {
-    output={modelRequests:0,kind:'same-answer, paired frozen-page replay',comparison:reportReplay(await readFile(tail[0],'utf8'))};
+  } else if(action==='make-wrong-page' && tail.length===2) {
+    const body=wrongPageCopy(await readFile(tail[0],'utf8'));
+    await writeFile(tail[1],body,{flag:'wx',mode:0o600}); output={created:true,changed:'one footnote',sourceModified:false};
+  } else if(action==='report' && (tail.length===1 || tail.length===2)) {
+    const [original,candidate]=await Promise.all(tail.map(p=>readFile(p,'utf8')));
+    output={modelRequests:0,kind:'same-answer, paired frozen-page replay',comparison:reportReplay(original,candidate)};
   } else if(action==='score' && tail.length===2) {
     const [rules,result]=await Promise.all(tail.map(p=>readFile(p,'utf8').then(JSON.parse)));
     output=grade(rules,result);
-  } else throw new Error('Usage: node examples/replay-lab/score.mjs batch | report REPORT.md | score ROSTER.json RESULTS.json');
+  } else throw new Error('Usage: node examples/replay-lab/score.mjs batch | report ORIGINAL.md [WRONG.md] | make-wrong-page ORIGINAL.md NEW.md | score ROSTER.json RESULTS.json');
   console.log(JSON.stringify(output,null,2));
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href)
