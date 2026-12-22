@@ -10,7 +10,7 @@ node examples/replay-lab/score.mjs report .runs/reader-desk/artifacts/save-repor
 node examples/replay-lab/score.mjs batch
 ```
 
-第一条用原有文档台生成实际报告。第二条保留原件，仅在内存将副本里 B 手册的第 2 页改成第 1 页。v1 只看答案行，原件和错页都通过；v2 加查脚注，原件 2/2、错页 1/2 并判失败。精确文字匹配不能识别任意释义，也不能取代人核对上下文。工作台原有 `evaluate` 验下载与回读，不负责这项固定错页判定。
+第一条用原有文档台生成实际报告。第二条保留原件，仅在内存将副本里 B 手册的第 3 页（导出）改成第 2 页（协作）。v1 只看答案行，原件和错页都通过；v2 加查脚注，原件 2/2、错页 1/2 并判失败。精确文字匹配不能识别任意释义，也不能取代人核对上下文。工作台原有 `evaluate` 验下载与回读，不负责这项固定错页判定。
 
 `batch` 固定六项任务及五条结果。三项完成，其中一份答案有正确数字、又同时出现绝对保证，得 1 分但被否决。全量通过 1/6、完成项通过 1/3，完成项平均得分 2/3；失败、排队、缺行显式区分，均无分数。删除保证句后全量通过变 2/6，但平均分不变。合成题表在 [fixtures/roster.json](fixtures/roster.json)，原答在 [fixtures/answers.json](fixtures/answers.json)，[score.mjs](score.mjs) 只负责评分。`score ROSTER.json RESULTS.json` 可替换各自的 JSON 数组，重复 ID、名单外结果和状态/回答不配对会报错。
 

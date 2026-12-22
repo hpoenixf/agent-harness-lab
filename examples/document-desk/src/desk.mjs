@@ -10,7 +10,7 @@ export const documents = Object.freeze({
   }),
   'manual-b-v2': Object.freeze({
     title: '产品手册 B', version: '2.0',
-    pages: Object.freeze(['编辑后自动保存。', '导出：支持 Markdown 和 PDF。导出的文件包含笔记正文，不含操作历史。']),
+    pages: Object.freeze(['编辑后自动保存。', '协作：可以邀请同事一起编辑笔记。', '导出：支持 Markdown 和 PDF。导出的文件包含笔记正文，不含操作历史。']),
   }),
 });
 
@@ -160,14 +160,14 @@ export function scriptedGateway() {
       const reads = results.filter(message => message.result.source);
       if (reads.length < 2) return { text: '', calls: [
         { id: 'read-a', name: 'read_page', args: { documentId: 'manual-a-v1', page: 2 } },
-        { id: 'read-b', name: 'read_page', args: { documentId: 'manual-b-v2', page: 2 } },
+        { id: 'read-b', name: 'read_page', args: { documentId: 'manual-b-v2', page: 3 } },
       ] };
       const saved = results.find(message => message.result.publication);
       if (!saved) return { text: '', calls: [{ id: 'save-report', name: 'publish_report', args: {
         body: '# 两版手册的导出格式\n\nA 版导出仅支持 Markdown。[1]\nB 版导出支持 Markdown 和 PDF。[2]\n\n新版新增 PDF 导出，两版导出均不包含操作历史。\n',
         sourceIds: reads.map(message => message.result.source.id),
       } }] };
-      return { text: '报告已保存，可按引用回读两版手册第 2 页。', calls: [] };
+      return { text: '报告已保存，可按引用回读两版手册的原文。', calls: [] };
     },
   };
 }
