@@ -1,0 +1,140 @@
+[
+  {
+    "input": {
+      "model": "qwen3:1.7b",
+      "stream": false,
+      "think": false,
+      "options": {
+        "temperature": 0,
+        "seed": 7,
+        "num_predict": 220
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "先用工具查一条答复。"
+        },
+        {
+          "role": "user",
+          "content": "我准备搬家。笔记打包带走，改来改去的老底稿也跟着走吗？"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "read_note",
+            "description": "读取客服的一条原始答复。搬家问 move，找回误删问 undo。",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "topic": {
+                  "type": "string",
+                  "enum": [
+                    "move",
+                    "undo"
+                  ]
+                }
+              },
+              "required": [
+                "topic"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "raw": {
+      "model": "qwen3:1.7b",
+      "created_at": "2026-12-23T12:03:07.090992Z",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_ibs6uhpq",
+            "function": {
+              "index": 0,
+              "name": "read_note",
+              "arguments": {
+                "topic": "move"
+              }
+            }
+          }
+        ]
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 367626875,
+      "load_duration": 2124709,
+      "prompt_eval_count": 183,
+      "prompt_eval_duration": 19300000,
+      "eval_count": 20,
+      "eval_duration": 331604000
+    }
+  },
+  {
+    "input": {
+      "model": "qwen3:1.7b",
+      "stream": false,
+      "think": false,
+      "options": {
+        "temperature": 0,
+        "seed": 7,
+        "num_predict": 220
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "先用工具查一条答复。"
+        },
+        {
+          "role": "user",
+          "content": "我准备搬家。笔记打包带走，改来改去的老底稿也跟着走吗？"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_ibs6uhpq",
+              "function": {
+                "index": 0,
+                "name": "read_note",
+                "arguments": {
+                  "topic": "move"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_name": "read_note",
+          "content": "走的时候会给你一摞定稿，早先拿红笔划掉的那些，可不在行李里。"
+        },
+        {
+          "role": "user",
+          "content": "请判断老底稿是否随包带走。仅输出 JSON，必须有两个字段。answer 只能填“能”“不能”或“没说”。quote 逐字抄写支持判断的一整句，保留标点。"
+        }
+      ],
+      "format": "json"
+    },
+    "raw": {
+      "model": "qwen3:1.7b",
+      "created_at": "2026-12-23T12:03:07.768459Z",
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"answer\": \"不能\",\n  \"quote\": \"走的时候会给你一摞定稿，早先拿红笔划掉的那些，可不在行李里。\"\n}"
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 676187292,
+      "load_duration": 650834,
+      "prompt_eval_count": 158,
+      "prompt_eval_duration": 98007000,
+      "eval_count": 40,
+      "eval_duration": 573176000
+    }
+  }
+]

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>手册比较 · 阅读室</title>
+  <style>
+    body {
+      max-width: 43rem;
+      margin: 8vh auto;
+      padding: 0 6%;
+      font: 18px/1.9 system-ui;
+      color: #193947;
+    }
+    h1 {
+      font-size: 1.7rem;
+    }
+    button,
+    a {
+      font: inherit;
+      color: #0b675d;
+    }
+    button {
+      border: 1px solid #9ecdc7;
+      background: #f4fbf9;
+      padding: 0.25em 0.65em;
+      margin: 0.3em 0.4em 0.3em 0;
+      border-radius: 6px;
+    }
+    aside {
+      background: #f2f6fb;
+      padding: 1em;
+      margin: 1.5em 0;
+    }
+  </style>
+  <main>
+    <h1>两版手册，哪里变了？</h1>
+    <nav></nav>
+    <p id="status" role="status">正在读取书架</p>
+    <h2 id="answer"></h2>
+    <p id="body" hidden></p>
+    <div id="limits"></div>
+    <div id="refs"></div>
+    <aside id="note" aria-live="polite">点脚注核对原页</aside>
+    <a id="file" target="_blank" rel="noopener" hidden
+      >下载这份报告</a
+    >
+  </main>
+  <script type="module">
+    const el = (id) => document.getElementById(id)
+    async function request(url) {
+      const response = await fetch(url)
+      if (response.status === 409)
+        throw Error('文件已更换，请重新打开报告')
+      if (!response.ok) throw Error('无法读取 ' + url)
+      return response
+    }
+    async function load(url) {
+      const response = await request(url)
+      return response.json()
+    }
+    function button(where, title, fn) {
+      const control = document.createElement('button')
+      control.textContent = title
+      control.onclick = () =>
+        fn().catch(
+          (error) => (el('status').textContent = error.message)
+        )
+      where.append(control)
+    }
+    let selected = 0
+    async function openReport(id) {
+      const seq = ++selected
+      el('answer').textContent = ''
+      el('body').hidden = true
+      el('body').textContent = ''
+      el('limits').replaceChildren()
+      el('note').textContent = '点脚注核对原页'
+      el('file').hidden = true
+      el('refs').replaceChildren()
+      el('status').textContent = '正在读取 ' + id
+      let report, suffix
+      try {
+        const response = await request('/report/' + id)
+        const copy = response.headers.get('X-Report-Copy')
+        if (!copy) throw Error('缺少报告摘要')
+        suffix = '?copy=' + copy
+        report = await response.json()
+      } catch (error) {
+        if (seq === selected)
+          el('status').textContent = error.message
+        return
+      }
+      if (seq !== selected) return
+      el('status').textContent = '已打开 ' + id
+      el('answer').textContent = report.summary
+      if (report.body) {
+        el('body').textContent = report.body
+        el('body').hidden = false
+      }
+      for (const ref of report.metrics?.sources ?? []) {
+        const line = document.createElement('p')
+        line.textContent =
+          ref.title +
+          ' ' +
+          ref.version +
+          ' 第 ' +
+          ref.page +
+          ' 页　' +
+          ref.text
+        el('limits').append(line)
+      }
+      el('file').href = '/file/' + id + suffix
+      el('file').hidden = false
+      let visit = 0
+      report.sources.forEach((source, index) =>
+        button(
+          el('refs'),
+          '[' + (index + 1) + '] ' + source.title,
+          async () => {
+            const click = ++visit
+            el('note').textContent = '正在读原页'
+            let ref
+            try {
+              ref = await load(
+                '/note/' + id + '/' + (index + 1) + suffix
+              )
+            } catch (error) {
+              if (seq === selected && click === visit)
+                el('note').textContent = error.message
+              return
+            }
+            if (seq === selected && click === visit)
+              el('note').textContent =
+                ref.title +
+                ' ' +
+                ref.version +
+                ' 第 ' +
+                ref.page +
+                ' 页　' +
+                ref.text
+          }
+        )
+      )
+    }
+    try {
+      const ids = await load('/reports')
+      for (const id of ids)
+        button(document.querySelector('nav'), id, () =>
+          openReport(id)
+        )
+      if (ids.length) await openReport(ids[0])
+      else el('status').textContent = '还没有保存报告'
+    } catch (error) {
+      el('status').textContent = error.message
+    }
+  </script>
+</html>

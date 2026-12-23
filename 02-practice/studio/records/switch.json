@@ -1,0 +1,76 @@
+[
+  {
+    "input": {
+      "model": "qwen3:1.7b",
+      "stream": false,
+      "think": false,
+      "options": {
+        "temperature": 0,
+        "seed": 7,
+        "num_predict": 220
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "先用工具查一条答复。"
+        },
+        {
+          "role": "user",
+          "content": "我准备换软件。笔记打包带走，改来改去的老底稿也跟着走吗？"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "read_note",
+            "description": "读取客服的一条原始答复。搬家问 move，找回误删问 undo。",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "topic": {
+                  "type": "string",
+                  "enum": [
+                    "move",
+                    "undo"
+                  ]
+                }
+              },
+              "required": [
+                "topic"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "raw": {
+      "model": "qwen3:1.7b",
+      "created_at": "2026-12-23T12:02:48.998815Z",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_5fw59k6v",
+            "function": {
+              "index": 0,
+              "name": "read_note",
+              "arguments": {
+                "topic": "undo"
+              }
+            }
+          }
+        ]
+      },
+      "done": true,
+      "done_reason": "stop",
+      "total_duration": 312510167,
+      "load_duration": 1089250,
+      "prompt_eval_count": 184,
+      "prompt_eval_duration": 16795000,
+      "eval_count": 20,
+      "eval_duration": 291868000
+    }
+  }
+]

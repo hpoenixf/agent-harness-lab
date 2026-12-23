@@ -3,6 +3,12 @@
   "private": true,
   "scripts": {
     "my-agent": "node examples/my-agent/cli.mjs",
-    "test:my-agent": "node --test examples/my-agent/test/*.test.mjs"
+    "test:my-agent": "node --test examples/my-agent/test/*.test.mjs",
+    "setup": "\"$npm_node_execpath\" 02-practice/starter/setup.mjs",
+    "lab": "\"$npm_node_execpath\" 02-practice/labs/run.mjs lab",
+    "check": "\"$npm_node_execpath\" 02-practice/labs/run.mjs check",
+    "reference": "\"$npm_node_execpath\" 02-practice/labs/run.mjs reference",
+    "challenge": "\"$npm_node_execpath\" 02-practice/challenges/run.mjs",
+    "test:practice": "\"$npm_node_execpath\" --test 02-practice/test/*.test.mjs 02-practice/studio/test/*.test.mjs 02-practice/studio/theatre/*.test.mjs"
   }
 }

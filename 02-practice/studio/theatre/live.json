@@ -1,0 +1,59 @@
+[
+  {
+    "request": {
+      "model": "qwen3:1.7b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "请避开检修，计入准备和整理。原定和已试时间为当地钟点，其余数值以分钟计，时刻从零时算起。只能比原定开场稍晚，结束时间不变，最多推迟 maxDelay 分钟。可以调用 suggest_start 提议一次。找不到方案就不调用。\n{\"original\":\"14:00\",\"end\":\"16:00\",\"maxDelay\":30,\"tried\":\"14:00\",\"open\":540,\"close\":1080,\"arrive\":825,\"leave\":970,\"serviceStart\":720,\"serviceEnd\":840,\"overlap\":15}"
+        }
+      ],
+      "stream": false,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "suggest_start",
+            "description": "只提议一个新开场时刻，不预约。",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "start"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "description": "本地钟点，写作 HH:MM"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "response": {
+      "model": "qwen3:1.7b",
+      "choices": [
+        {
+          "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_5hkqla0u",
+                "index": 0,
+                "type": "function",
+                "function": {
+                  "name": "suggest_start",
+                  "arguments": "{\"start\":\"14:00\"}"
+                }
+              }
+            ]
+          },
+          "finish_reason": "tool_calls"
+        }
+      ]
+    }
+  }
+]

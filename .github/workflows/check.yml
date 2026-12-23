@@ -26,6 +26,8 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: node --test test/*.test.mjs examples/document-desk/test/*.test.mjs examples/research-workbench/test/*.test.mjs
       - run: npm run test:my-agent
+      - run: npm run test:practice
+        if: matrix.node != '22.13.0'
       - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: examples/read-page-mcp
       - run: node examples/read-page-mcp/check-page.mjs

@@ -1,0 +1,19 @@
+{
+  "name": "agent-harness-read-page-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.2.0 <25 || >=26.0.0 <27"
+  },
+  "scripts": {
+    "demo": "\"$npm_node_execpath\" book-client.mjs",
+    "serve": "\"$npm_node_execpath\" book-server.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.3.1",
+    "@modelcontextprotocol/server": "2.3.1",
+    "zod": "4.6.7"
+  },
+  "license": "MIT"
+}
