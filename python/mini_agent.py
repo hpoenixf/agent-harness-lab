@@ -132,7 +132,12 @@ def interactive(home):
     def request(messages, tools):
         return chat(base, model, key, messages, tools, stream=False)
 
+    print("换资料后输入 /刷新 清空对话，输入 /退出 结束。")
     while question := input("你 › ").strip():
         if question in {"/exit", "/退出", "退出"}:
             break
+        if question == "/刷新":
+            history.clear()
+            print("已清空对话，下次提问重新查资料。")
+            continue
         print(ask(home, question, history, request, approve))

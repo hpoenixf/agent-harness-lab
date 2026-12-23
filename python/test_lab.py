@@ -176,6 +176,17 @@ class Lab(unittest.TestCase):
         mini_agent.ask(self.home, "保存", [], lambda *_: next(sequence), lambda _: True, lambda *_: None)
         self.assertEqual(len(list((self.home/"草稿").iterdir())), 1)
 
+    def test_refresh_before_next_question(self):
+        mini_agent.prepare(self.home)
+        with patch.dict("os.environ", MY_AGENT_BASE_URL="http://localhost", MY_AGENT_MODEL="local",
+                        MY_AGENT_API_KEY=""), patch("sys.stdin.isatty", return_value=True), \
+             patch("builtins.input", side_effect=["带书吗", "/刷新", "带书吗", "/退出"]), \
+             patch.object(mini_agent, "chat", return_value=dict(text="不用带", calls=[])) as chat, \
+             redirect_stdout(StringIO()):
+            mini_agent.interactive(self.home)
+        self.assertEqual(chat.call_count, 2)
+        self.assertEqual([m["role"] for m in chat.call_args.args[3]], ["system", "user"])
+
     def test_mock_http(self):
         # 用本机服务器逐轮检查工具调用与回执，请求都不离开本机。
         requests = []

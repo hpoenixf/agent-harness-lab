@@ -63,7 +63,7 @@ python3 python/lab.py dossier --state .runs/break1
 
 - 第 11 章若已在本机安装并启动 Ollama，先运行 `ollama pull bge-m3`。下载模型需要联网。再运行 `python3 python/lab.py generate PDF 没网能改吗 自动同步` 和 `python3 python/lab.py vectors --local`。只更新本机的 vectors.local.json。
 - 第 4 章工作台接受支持流式工具调用的 Chat Completions 服务。设置 `HARNESS_BASE_URL`、`HARNESS_MODEL` 和服务需要的 `HARNESS_API_KEY` 后，运行 `python3 python/lab.py demo --live --state .runs/online1`。恢复要同时传 `resume --live --state .runs/online1`。请求和结果取决于实际服务。
-- 第 23 章在自己的终端运行 `python3 python/lab.py mini`。默认用 DeepSeek，核对域名后输入 Key。自定义服务设置 `MY_AGENT_BASE_URL`、`MY_AGENT_MODEL` 和该服务的 `MY_AGENT_API_KEY`。远程调用可能收费，要求、文件名、对话和读取的内容会发给服务。只用有权分享的资料。问“要带书吗”，修改 `my-agent/资料/读书会通知.md` 后再问。只有输入“保存”才会写草稿，输入 `/退出` 结束。加工具时改 [mini_agent.py](mini_agent.py) 的 TOOLS 和 execute，在 [test_lab.py](test_lab.py) 里补测试。
+- 第 23 章在自己的终端运行 `python3 python/lab.py mini`。默认用 DeepSeek，核对域名后输入 Key。自定义服务设置 `MY_AGENT_BASE_URL`、`MY_AGENT_MODEL` 和该服务的 `MY_AGENT_API_KEY`。远程调用可能收费，要求、文件名、对话和读取的内容会发给服务。只用有权分享的资料。问“要带书吗”，修改 `my-agent/资料/读书会通知.md` 后输入 `/刷新` 清空对话，再问一次。只有输入“保存”才会写草稿，输入 `/退出` 结束。加工具时改 [mini_agent.py](mini_agent.py) 的 TOOLS 和 execute，在 [test_lab.py](test_lab.py) 里补测试。
 
 ## 自测
 
