@@ -27,6 +27,7 @@ test('duplicate and undeclared results are not extra wins; empty completion mean
 test('real saved Document Desk output and single changed footnote separate under rubric v2 only',async t=>{
  const root=await workspace(t);const desk=await openDesk(root);await desk.drive(scriptedGateway());
  const report=join(root,'artifacts','save-report','report.md');const original=await readFile(report,'utf8');
+ assert.match(wrongPageCopy(original),/产品手册 B（2.0），第 2 页/);
  const r=reportReplay(original);assert.equal(r.v1.original.judgment,'pass');assert.equal(r.v1.wrongPage.judgment,'pass');
  assert.equal(r.v2.original.points,2);assert.equal(r.v2.wrongPage.points,1);assert.equal(r.v2.wrongPage.judgment,'fail');
  assert.equal(await readFile(report,'utf8'),original);assert.throws(()=>reportReplay('other report'),/unchanged/);
@@ -34,7 +35,7 @@ test('real saved Document Desk output and single changed footnote separate under
 test('export requires a saved receipt, exports only known sources without renumbering, preserves literal body',async t=>{
  const root=await workspace(t),state=join(root,'run'),dest=join(root,'bundle'),copy=join(root,'copy');
  const desk=await openDesk(state);await assert.rejects(exportBundle(state,dest),/publication/);
- const read=await desk.perform({id:'read-b',name:'read_page',args:{documentId:'manual-b-v2',page:2}});
+ const read=await desk.perform({id:'read-b',name:'read_page',args:{documentId:'manual-b-v2',page:3}});
  const body='记录的是正文，不是脚注。\n## 来源\n此标题以下仍是作者正文。\n';
  await desk.perform({id:'save-report',name:'publish_report',args:{body,sourceIds:['private-source-file',read.source.id,'https://example.invalid/ref?example_token=SYNTHETIC_ONLY']}});
  const receipt=await exportBundle(state,dest);assert.equal(receipt.omitted,2);assert.equal(receipt.citations,1);

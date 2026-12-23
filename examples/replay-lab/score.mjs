@@ -46,8 +46,8 @@ export function grade(roster, rows) {
 
 export const batch = {roster,results};
 const reportClaim='B 版导出支持 Markdown 和 PDF。[2]';
-const correctPage='[2] 产品手册 B（2.0），第 2 页。';
-const wrongPage='[2] 产品手册 B（2.0），第 1 页。';
+const correctPage='[2] 产品手册 B（2.0），第 3 页。';
+const wrongPage='[2] 产品手册 B（2.0），第 2 页。';
 export function wrongPageCopy(good) {
   const parts=good.split(/(\r?\n)/);
   requireValue(parts.filter(s=>s===correctPage).length===1 && parts.includes(reportClaim),'Expected the unchanged Document Desk demo report');
