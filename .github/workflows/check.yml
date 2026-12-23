@@ -11,6 +11,7 @@ jobs:
         with:
           node-version-file: .node-version
       - run: node --test examples/document-desk/test/*.test.mjs examples/research-workbench/test/*.test.mjs
+      - run: npm run test:my-agent
       - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: examples/read-page-mcp
       - run: npm run demo
