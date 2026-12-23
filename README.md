@@ -8,7 +8,7 @@ Agent Harness Lab 专注于 **Agent 核心机制的前沿实验、工程教学�
 
 - **做自己的 Mini Agent**：用 Codex、DeepSeek Harness（dsh）或你常用的研发 Agent 打开 Lab，复制[这段提示词](examples/my-agent/README.md#start)。在自己的终端运行 `npm run my-agent`，按提示粘贴 Key，就能用自己的资料提问、保存草稿。默认请求 DeepSeek，按用量计费。准备和测试都不需要 Key。
 
-- **跟书练习**：先跑最小文档比较，再到研究工作台查看执行记录。复现书中示例时，优先使用对应版本标明的标签或提交。
+- **跟书练习**：先跑最小文档比较，再到研究工作台查看执行记录。[按章节找脚本](#book-labs)。下载一次仓库就能做完各章练习，第 23 章也在同一个根目录运行。
 - **课堂演示**：在离线回放中故意改错一页出处，让学生解释为什么报告能下载，引用却不成立。
 - **研究机制**：从文末的研究问题选一个，保持输入和预算一致，每次只改变一个因素。保留失败样例和适用边界。
 
@@ -37,10 +37,46 @@ node examples/research-workbench/src/cli.mjs serve
 
 打开第二条命令显示的本机地址，可以回读原页、下载报告和数据图表。默认使用模拟网关，断网也能演示；单人本机使用不需要云数据库或登录。也可配置自己的Key，或接入本机无Key模型，见示例说明。
 
-运行自动检查：
+<a id="book-labs"></a>
+
+## 《从零构建 Agent Harness·入门篇》随书练习
+
+在 GitHub 选择 **Code → Download ZIP**，解压后进入能看到 `mini-loop.mjs` 的目录。下列命令都在这一层运行。书中分开打包的两个目录，在这里可以共用同一份 Lab。
+
+| 章节 | 在终端运行 | 观察什么 |
+| --- | --- | --- |
+| 3.4 | `node mini-loop.mjs` | 将 `order` 改成 `[2, 1, 3]`，第三次请求读页时会停下。把 `maxCalls` 改成 4，再看第 3 页的原文。 |
+| 5、6 | `node examples/read-page-mcp/check-page.mjs` | 先按下方命令安装依赖。看五组参数里哪些能通过校验。 |
+| 11.10 | `node vector-lab/search.mjs` | 比较关键词与向量查到的页码。仓库带有 BGE-M3 生成的七条向量，可以离线算排名。 |
+| 附录 C | `node check-evidence.mjs` 和 `node check-mixed.mjs` | 分别让两条、一条引用指错页，对照正文和原文。 |
+| 23 | `npm run my-agent -- --init` 和 `npm run test:my-agent` | 在本机初始化并测试，不用 Key。实际对话见 [Mini Agent](examples/my-agent/README.md)。 |
+
+第 5、6 章首次安装依赖需要联网。第 6 章还可以接着运行只读 MCP 客户端。
 
 ```bash
-node --test examples/document-desk/test/*.test.mjs examples/research-workbench/test/*.test.mjs
+npm --prefix examples/read-page-mcp ci --ignore-scripts --no-audit --no-fund
+node examples/read-page-mcp/check-page.mjs
+node examples/read-page-mcp/client.mjs
+```
+
+第 11 章想换个问题，可以选做向量生成。启动本机 Ollama，运行 `ollama pull bge-m3`。在 `vector-lab/make-vectors.mjs` 里改 `questions`，运行 `node vector-lab/make-vectors.mjs`，再运行 `node vector-lab/search.mjs --local`。新生成的文件是 `vectors.local.json`，原样本保留。
+
+附录 C 还有一个实验。下面两份报告都能下载，但其中一份把增量写成了 5000 条。请在同一个 Bash 窗口里运行。
+
+```bash
+base=$(mktemp -d)
+node examples/research-workbench/src/cli.mjs demo --state "$base/normal"
+node wrong-report.mjs "$base/wrong"
+node read-dossier.mjs "$base/normal"
+node read-dossier.mjs "$base/wrong"
+```
+
+两次的 `delivery` 都应为 `10/10`。看 `delta` 里的 `expected` 和 `written`，哪次对不上？
+
+## 自动检查
+
+```bash
+node --test test/*.test.mjs examples/document-desk/test/*.test.mjs examples/research-workbench/test/*.test.mjs
 ```
 
 Node 版本范围检查：

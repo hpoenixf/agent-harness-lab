@@ -10,9 +10,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - run: node --test examples/document-desk/test/*.test.mjs examples/research-workbench/test/*.test.mjs
+      - run: node --test test/*.test.mjs examples/document-desk/test/*.test.mjs examples/research-workbench/test/*.test.mjs
       - run: npm run test:my-agent
       - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: examples/read-page-mcp
+      - run: node examples/read-page-mcp/check-page.mjs
       - run: npm run demo
         working-directory: examples/read-page-mcp
