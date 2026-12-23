@@ -7,6 +7,7 @@
 !**/.env.example
 
 # Local runtime state and dependencies
+my-agent/
 .runs
 **/.runs
 node_modules
