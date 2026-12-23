@@ -7,3 +7,6 @@ node_modules/
 /my-agent/
 
 /vector-lab/vectors.local.json
+
+__pycache__/
+*.pyc

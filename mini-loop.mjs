@@ -1,7 +1,7 @@
 import { documents } from "./examples/document-desk/src/desk.mjs";
 
 const task = "新版导出的 PDF 里有修改记录吗？";
-const order = [2, 3];
+const order = [1, 2];
 
 function mockModel(question, results) {
   if (question !== task) throw new Error("只模拟这道题");

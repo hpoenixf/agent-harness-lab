@@ -13,17 +13,17 @@ const run = (cwd, script, ...args) => execFileSync(
 
 test('最后一次模型调用可以回答，但不能派发新读取', () => {
   const sample = readFileSync(join(root, 'mini-loop.mjs'), 'utf8')
-    .replace('const order = [2, 3]', 'const order = [2, 1, 3]')
+    .replace('const order = [1, 2]', 'const order = [1, 3, 2]')
     .replace('function read(page) {', 'function read(page) { console.log("read", page);');
   const ask = code => execFileSync(process.execPath, ['--input-type=module'], {
     input: code, cwd: root, encoding: 'utf8'
   });
   const stopped = ask(sample);
-  assert.deepEqual(stopped.match(/^read .+$/gm), ['read 2', 'read 1']);
-  assert.match(stopped, /未读第 3 页/);
+  assert.deepEqual(stopped.match(/^read .+$/gm), ['read 1', 'read 3']);
+  assert.match(stopped, /未读第 2 页/);
   const answered = ask(sample.replace('const maxCalls = 3', 'const maxCalls = 4'));
-  assert.deepEqual(answered.match(/^read .+$/gm), ['read 2', 'read 1', 'read 3']);
-  assert.match(answered, /没有。依据是第 3 页/);
+  assert.deepEqual(answered.match(/^read .+$/gm), ['read 1', 'read 3', 'read 2']);
+  assert.match(answered, /没有。依据是第 2 页/);
 });
 
 test('随书向量与原文一致，断网问题首先命中第 3 页', () => {

@@ -18,26 +18,25 @@ test('a complete report preserves two different versions and a readable artifact
   const desk = await openDesk(directory);
   await desk.drive(scriptedGateway());
   const publication = desk.events().find(event => event.receipt?.publication).receipt.publication;
-  assert.deepEqual(publication.citations.map(citation => [citation.number, citation.source.version, citation.source.page]), [[1, '1.0', 2], [2, '2.0', 3]]);
+  assert.deepEqual(publication.citations.map(citation => [citation.number, citation.source.version, citation.source.page]), [[1, '1.0', 2], [2, '2.0', 2]]);
   const exported = await readFile(join(directory, publication.attachment.path), 'utf8');
   assert(exported.startsWith(publication.body));
   assert.match(exported, /\[1\] 产品手册 A（1.0），第 2 页/);
-  assert.match(exported, /\[2\] 产品手册 B（2.0），第 3 页/);
+  assert.match(exported, /\[2\] 产品手册 B（2.0），第 2 页/);
   assert.match(publication.body, /新版新增 PDF 导出/);
   const reads = desk.events().filter(e => e.type === 'tool_returned' && e.receipt.source);
-  assert.deepEqual(reads.map(e => [e.callId, e.receipt.source.page]), [['read-a', 2], ['read-b', 3]]);
+  assert.deepEqual(reads.map(e => [e.callId, e.receipt.source.page]), [['read-a', 2], ['read-b', 2]]);
   assert.match(reads[1].receipt.text, /支持 Markdown 和 PDF/);
   const recovered = await openDesk(directory);
   await recovered.drive({ next() { throw new Error('A completed run must not request the model again'); } });
 });
 
-test('the same page number in different editions leads to different topics', async t => {
+test('both editions describe export on page 2', async t => {
   const desk = await openDesk(await workspace(t));
   const read = (id, documentId) => desk.perform({ id, name: 'read_page', args: { documentId, page: 2 } });
   assert.match((await read('a', 'manual-a-v1')).text, /仅支持 Markdown/);
-  const collaboration = await read('b', 'manual-b-v2');
-  assert.match(collaboration.text, /协作/);
-  assert.doesNotMatch(collaboration.text, /导出|PDF/);
+  const newer = await read('b', 'manual-b-v2');
+  assert.match(newer.text, /支持 Markdown 和 PDF/);
 });
 
 test('a new process recovers after an effect without creating a second report', async t => {

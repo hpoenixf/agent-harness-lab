@@ -2,17 +2,8 @@ import { createHash } from 'node:crypto';
 import { mkdir, open, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-// 合成资料；文档身份包含版本，回读始终指向同一份内容。
-export const documents = Object.freeze({
-  'manual-a-v1': Object.freeze({
-    title: '产品手册 A', version: '1.0',
-    pages: Object.freeze(['编辑后请点击保存。', '导出：仅支持 Markdown。导出的文件包含笔记正文，不含操作历史。']),
-  }),
-  'manual-b-v2': Object.freeze({
-    title: '产品手册 B', version: '2.0',
-    pages: Object.freeze(['编辑后自动保存。', '协作：可以邀请同事一起编辑笔记。', '导出：支持 Markdown 和 PDF。导出的文件包含笔记正文，不含操作历史。']),
-  }),
-});
+import { manuals as documents } from '../../../shared/manuals.mjs';
+export { documents };
 
 const digest = value => createHash('sha256').update(value).digest('hex');
 const canonical = value => {
@@ -160,7 +151,7 @@ export function scriptedGateway() {
       const reads = results.filter(message => message.result.source);
       if (reads.length < 2) return { text: '', calls: [
         { id: 'read-a', name: 'read_page', args: { documentId: 'manual-a-v1', page: 2 } },
-        { id: 'read-b', name: 'read_page', args: { documentId: 'manual-b-v2', page: 3 } },
+        { id: 'read-b', name: 'read_page', args: { documentId: 'manual-b-v2', page: 2 } },
       ] };
       const saved = results.find(message => message.result.publication);
       if (!saved) return { text: '', calls: [{ id: 'save-report', name: 'publish_report', args: {

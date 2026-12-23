@@ -4,6 +4,17 @@ Agent Harness Lab 专注于 **Agent 核心机制的前沿实验、工程教学�
 
 一条更正明明已经被工具读到，为什么最后的回答还在引用旧页？在这里，你可以从两版合成手册出发，跟踪每一步工具调用，替换上下文策略，再用同一份证据复查答案。
 
+## 跟书做练习，选一门语言
+
+下载并解压仓库，在能看到 `shared`、`python` 和 `examples` 的目录里运行第一条命令。
+
+| 路线 | 生成第一份报告 | 下一步 |
+| --- | --- | --- |
+| JavaScript · Node.js 22.13+、24 或 26 LTS | `node examples/document-desk/src/demo.mjs` | [随书脚本](#book-labs) |
+| Python 3.11～3.14 · 标准库 | `python3 python/lab.py desk` | [第 1～23 章和附录 C 的命令](python/README.md) |
+
+任选一条就能从文档比较做到 Mini Agent。两条路线共用[同一份手册](shared/manuals.json)，旧版 `manual-a-v1` 和新版 `manual-b-v2` 都按保存、导出、离线、上限排成四页。文档台、工作台和 MCP 的页码也一样。
+
 ## 从哪里开始
 
 - **做自己的 Mini Agent**：用 Codex、DeepSeek Harness（dsh）或你常用的研发 Agent 打开 Lab，复制[这段提示词](examples/my-agent/README.md#start)。在自己的终端运行 `npm run my-agent`，按提示粘贴 Key，就能用自己的资料提问、保存草稿。默认请求 DeepSeek，按用量计费。准备和测试都不需要 Key。
@@ -12,7 +23,7 @@ Agent Harness Lab 专注于 **Agent 核心机制的前沿实验、工程教学�
 - **课堂演示**：在离线回放中故意改错一页出处，让学生解释为什么报告能下载，引用却不成立。
 - **研究机制**：从文末的研究问题选一个，保持输入和预算一致，每次只改变一个因素。保留失败样例和适用边界。
 
-支持 Node.js **>=26.11.1 <27**。仓库 `.node-version` 固定为 **26.11.1**，用于复现和回归；使用 fnm 可运行 `fnm install`、`fnm use`。
+JavaScript 版需要内置 SQLite 免参数可用的正式版 Node.js（22.x 从 22.13 起，23.x 从 23.4 起，或 24 及以上）。仓库 `.node-version` 固定为 **26.11.1**，用于复现和回归；使用 fnm 可运行 `fnm install`、`fnm use`。
 
 | 示例 | 用途 |
 | --- | --- |
@@ -41,14 +52,16 @@ node examples/research-workbench/src/cli.mjs serve
 
 ## 《从零构建 Agent Harness·入门篇》随书练习
 
-在 GitHub 选择 **Code → Download ZIP**，解压后进入能看到 `mini-loop.mjs` 的目录。下列命令都在这一层运行。书中分开打包的两个目录，在这里可以共用同一份 Lab。
+在 GitHub 选择 **Code → Download ZIP**，解压后进入能看到 `mini-loop.mjs` 的目录。下列命令都在这一层运行。只装了 Python 的读者直接看 [Python 练习表](python/README.md)。
 
 | 章节 | 在终端运行 | 观察什么 |
 | --- | --- | --- |
-| 3.4 | `node mini-loop.mjs` | 将 `order` 改成 `[2, 1, 3]`，第三次请求读页时会停下。把 `maxCalls` 改成 4，再看第 3 页的原文。 |
+| 3.4 | `node mini-loop.mjs` | 将 `order` 改成 `[1, 3, 2]`，第三次请求读页时会停下。把 `maxCalls` 改成 4，再看第 2 页的原文。 |
 | 5、6 | `node examples/read-page-mcp/check-page.mjs` | 先按下方命令安装依赖。看五组参数里哪些能通过校验。 |
+| 9、15 | `node examples/replay-lab/batches.mjs limits.csv` | 读出下载的表格，比较上限增长与操作次数减少的百分比。 |
 | 11.10 | `node vector-lab/search.mjs` | 比较关键词与向量查到的页码。仓库带有 BGE-M3 生成的七条向量，可以离线算排名。 |
 | 附录 C | `node check-evidence.mjs` 和 `node check-mixed.mjs` | 分别让两条、一条引用指错页，对照正文和原文。 |
+| 21 | `node examples/replay-lab/records.mjs` | 对照第二批八份记录。另见[评分回放](examples/replay-lab/)。 |
 | 23 | `npm run my-agent -- --init` 和 `npm run test:my-agent` | 在本机初始化并测试，不用 Key。实际对话见 [Mini Agent](examples/my-agent/README.md)。 |
 
 第 5、6 章首次安装依赖需要联网。第 6 章还可以接着运行只读 MCP 客户端。

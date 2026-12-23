@@ -3,13 +3,27 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  python:
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s python -v
   check:
+    strategy:
+      matrix:
+        node: ["22.13.0", "24", "26", "26.11.1"]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .node-version
+          node-version: ${{ matrix.node }}
       - run: node --test test/*.test.mjs examples/document-desk/test/*.test.mjs examples/research-workbench/test/*.test.mjs
       - run: npm run test:my-agent
       - run: npm ci --ignore-scripts --no-audit --no-fund
@@ -17,3 +31,5 @@ jobs:
       - run: node examples/read-page-mcp/check-page.mjs
       - run: npm run demo
         working-directory: examples/read-page-mcp
+      - run: python3 test/parity.py
+        if: matrix.node == '26.11.1'

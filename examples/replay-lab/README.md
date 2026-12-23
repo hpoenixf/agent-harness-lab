@@ -10,7 +10,7 @@ node examples/replay-lab/score.mjs report .runs/reader-desk/artifacts/save-repor
 node examples/replay-lab/score.mjs batch
 ```
 
-第一条用原有文档台生成实际报告。第二条保留原件，仅在内存将副本里 B 手册的第 3 页（导出）改成第 2 页（协作）。v1 只看答案行，原件和错页都通过；v2 加查脚注，原件 2/2、错页 1/2 并判失败。精确文字匹配不能识别任意释义，也不能取代人核对上下文。工作台原有 `evaluate` 验下载与回读，不负责这项固定错页判定。
+第一条用原有文档台生成实际报告。第二条保留原件，仅在内存将副本里 B 手册的第 2 页（导出）改成第 1 页（保存）。v1 只看答案行，原件和错页都通过；v2 加查脚注，原件 2/2、错页 1/2 并判失败。另一个副本 reordered 只把两个格式名交换次序，v1 给 0/1，v2 给 1/2，两次都没通过。精确文字匹配不能识别任意释义，也不能取代人核对上下文。工作台原有 `evaluate` 验下载与回读，不负责这项固定错页判定。
 
 `batch` 固定六项任务及五条结果。三项完成，其中一份答案有正确数字、又同时出现绝对保证，得 1 分但被否决。全量通过 1/6、完成项通过 1/3，完成项平均得分 2/3；失败、排队、缺行显式区分，均无分数。删除保证句后全量通过变 2/6，但平均分不变。合成题表在 [fixtures/roster.json](fixtures/roster.json)，原答在 [fixtures/answers.json](fixtures/answers.json)，[score.mjs](score.mjs) 只负责评分。`score ROSTER.json RESULTS.json` 可替换各自的 JSON 数组，重复 ID、名单外结果和状态/回答不配对会报错。
 
@@ -24,6 +24,10 @@ node examples/replay-lab/score.mjs report .runs/reader-desk/artifacts/save-repor
 ```
 
 请先运行本页第一条文档台 demo。题表行是 `{id,lines,veto}`：每一条完整匹配的行得 1 分，出现否决短语即使满分也不能判通过。原答行是 `{id,state,answer}`，只为 completed 填 answer；名册有题但原答缺行就记 missing。可在副本里删除 estimate 回答的第二句，独立重新运行 score。make-wrong-page 拒绝覆盖任何已有目标，包括原报告；report 的双文件模式要求只改了指定脚注，否则报错。
+
+## 按题核对历史记录
+
+运行 `node examples/replay-lab/records.mjs` 或 `python3 python/lab.py records`。脚本按[汇总中的模型和问题](../../docs/live-runs/2026-10-25/summary.json)逐份查第二批的八个文件，对照题目，数模型往返和工具开始事件。第一批仅有汇总，无法从中还原每次请求的 HTTP 状态。这里不发新请求，也不对答案作语义判分。
 
 ## 把报告带到另一台机器
 

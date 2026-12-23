@@ -12,9 +12,9 @@ const readArgs = z.object({
 
 const manual = { documentId: "manual-b-v2" };
 for (const args of [
-  { ...manual, page: 3 },
-  { ...manual, page: "3", note: "核对修改记录" },
-  { ...manual, pages: 3 },
+  { ...manual, page: 2 },
+  { ...manual, page: "2", note: "核对修改记录" },
+  { ...manual, pages: 2 },
   { ...manual, page: "3到5" },
   { ...manual, page: 0 }
 ]) {

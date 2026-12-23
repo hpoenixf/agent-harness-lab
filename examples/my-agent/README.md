@@ -8,7 +8,7 @@
 
 在 Codex 里打开 Lab 根目录，或者在 DeepSeek Harness（dsh）的 Web 界面点“选择工作区”，选中同一个目录。两种方式任选一种。把这段话发给你平时用来写代码的 Agent。
 
-> 请把当前 Lab 里的 Mini Agent 准备好。先看 examples/my-agent/README.md，按 .node-version 检查 Node，优先用本机已有的版本管理器。运行 npm run my-agent -- --init 和 npm run test:my-agent。只用示例做离线检查，保留已有文件，不读个人资料和密钥，不调用模型 API。完成后告诉我在哪个目录启动、怎样提问。Key 由我在自己的终端输入。
+> 请把当前 Lab 里的 Mini Agent 准备好。先看 examples/my-agent/README.md，检查 Node.js 版本，已有 22.13 以上的 22.x、24 或 26 就直接用，优先用本机已有的版本管理器。运行 npm run my-agent -- --init 和 npm run test:my-agent。只用示例做离线检查，保留已有文件，不读个人资料和密钥，不调用模型 API。完成后告诉我在哪个目录启动、怎样提问。Key 由我在自己的终端输入。
 
 脚本第一次启动会在 Lab 根目录创建 `my-agent/要求.md` 和 `my-agent/资料/读书会通知.md`。已有的同名文件会保留。只要 Node 已就绪，也可以跳过准备步骤直接启动。这个示例不需要安装第三方依赖。
 

@@ -62,12 +62,12 @@ async function run(label, requestedPages) {
 
 const versionA = 'manual-a-v1';
 const versionB = 'manual-b-v2';
-const baseline = await run('baseline', { [versionA]: 2, [versionB]: 3 });
+const baseline = await run('baseline', { [versionA]: 2, [versionB]: 2 });
 const wrong = await run('wrong', { [versionA]: 1, [versionB]: 1 });
-const repaired = await run('repaired', { [versionA]: 2, [versionB]: 3 });
+const repaired = await run('repaired', { [versionA]: 2, [versionB]: 2 });
 
-assert.deepEqual(baseline.pages, [2, 3]);
+assert.deepEqual(baseline.pages, [2, 2]);
 assert.deepEqual(wrong.pages, [1, 1]);
-assert.deepEqual(repaired.pages, [2, 3]);
+assert.deepEqual(repaired.pages, [2, 2]);
 assert.ok(wrong.passages.every(text => !text.includes('导出')));
 assert.equal(repaired.report, baseline.report);

@@ -46,8 +46,8 @@ export function grade(roster, rows) {
 
 export const batch = {roster,results};
 const reportClaim='B 版导出支持 Markdown 和 PDF。[2]';
-const correctPage='[2] 产品手册 B（2.0），第 3 页。';
-const wrongPage='[2] 产品手册 B（2.0），第 2 页。';
+const correctPage='[2] 产品手册 B（2.0），第 2 页。';
+const wrongPage='[2] 产品手册 B（2.0），第 1 页。';
 export function wrongPageCopy(good) {
   const parts=good.split(/(\r?\n)/);
   requireValue(parts.filter(s=>s===correctPage).length===1 && parts.includes(reportClaim),'Expected the unchanged Document Desk demo report');
@@ -57,9 +57,10 @@ export function wrongPageCopy(good) {
 export function reportReplay(good,candidate) {
   const wrong=wrongPageCopy(good);
   requireValue(candidate===undefined || candidate===wrong,'Expected only the single teaching footnote edit');
+  const reordered=good.replace(reportClaim,'B 版导出支持 PDF 和 Markdown。[2]');
   const rubrics={v1:[reportClaim],v2:[reportClaim,correctPage]};
   return Object.fromEntries(Object.entries(rubrics).map(([v,lines])=>[v,
-    Object.fromEntries(Object.entries({original:good,wrongPage:wrong}).map(([name,answer])=>[name,
+    Object.fromEntries(Object.entries({original:good,wrongPage:wrong,reordered}).map(([name,answer])=>[name,
       grade([{id:'export',lines,veto:[]}],[{id:'export',state:'completed',answer}]).cases[0]]))]));
 }
 export async function main(args=process.argv.slice(2)) {

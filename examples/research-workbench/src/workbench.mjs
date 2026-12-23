@@ -82,7 +82,7 @@ export async function runWorkbench({ directory, initial = {}, gateway = createFi
     if (store.cancelled()) return { status: 'paused', reason: 'Run cancelled', directory };
     await store.claim();
     cancelTimer = setInterval(() => { if (store.cancelled()) controller.abort(); }, 100);
-    cancelTimer.unref();
+    // 若模型仍在等待，轮询可能是唯一的活动句柄。退出时由 finally 清理。
     const budget = new SharedBudget(store.run.budget);
     for (const event of store.events()) {
       if (event.type === 'model-request') budget.consume('modelRequests');
