@@ -30,19 +30,29 @@ Agent Harness Lab 专注于 **Agent 核心机制的前沿实验、工程教学�
 
 - **做自己的 Mini Agent**：用 Codex、DeepSeek Harness（dsh）或你常用的研发 Agent 打开 Lab，复制[这段提示词](examples/my-agent/README.md#start)。在自己的终端运行 `npm run my-agent`，按提示粘贴 Key，就能用自己的资料提问、保存草稿。默认请求 DeepSeek，按用量计费。准备和测试都不需要 Key。
 
-- **跟书练习**：先跑最小文档比较，再到研究工作台查看执行记录。[按章节找脚本](#book-labs)。下载一次仓库就能做完各章练习，第 23 章也在同一个根目录运行。
+- **跟书练习**：先跑最小文档比较，再到研究工作台查看执行记录。[按章节找脚本](#book-labs) · [第 4、12 章的参数与回执](01-intro/README.md#code) · [第 23 章的六层分工](examples/my-agent/README.md#layers)。下载一次仓库就能做完各章练习，第 23 章也在同一个根目录运行。
 - **课堂演示**：在离线回放中故意改错一页出处，让学生解释为什么报告能下载，引用却不成立。
 - **研究机制**：从文末的研究问题选一个，保持输入和预算一致，每次只改变一个因素。保留失败样例和适用边界。
 
 JavaScript 版需要内置 SQLite 免参数可用的正式版 Node.js（22.x 从 22.13 起，23.x 从 23.4 起，或 24 及以上）。仓库 `.node-version` 固定为 **26.11.1**，用于复现和回归；使用 fnm 可运行 `fnm install`、`fnm use`。
 
-| 示例 | 用途 |
-| --- | --- |
-| [最小文档比较](examples/document-desk/) | 从工具循环到第一份报告，无第三方依赖 |
-| [研究工作台](examples/research-workbench/) | 扩展、并行读取、上下文、记忆、引用、附件、后台、恢复、观测与交付检查，无第三方依赖 |
-| [离线交付与独立评分](examples/replay-lab/) | 把已保存的报告复制到另一目录后核验；只改错一页出处，用两个评分规则回放同一回答，均免 Key |
-| [方法卡与两份数据快照](examples/research-workbench/lessons/skill-and-snapshots/) | 区分方法卡建议与宿主授权，检查两期合成快照的缺项、差异与不可比数据 |
-| [只读 MCP](examples/read-page-mcp/) | 真实 SDK 的 stdio 客户端与服务端，需要安装锁定依赖 |
+<a id="map"></a>
+
+### 第一卷的示例和运行结果
+
+| 示例目录 | 做什么 | 在哪里核对 |
+| --- | --- | --- |
+| [examples/document-desk](examples/document-desk/) | 文档台生成第一份报告 | `.runs/demo/run.jsonl` 查调用，`.runs/demo/artifacts/save-report/` 查报告和引用 |
+| [examples/research-workbench](examples/research-workbench/) | 研究工作台发布报告，提供网页和附件 | 默认读写 `.runs/workbench/`，指定了 `--state` 就用指定目录 |
+| [examples/read-page-mcp](examples/read-page-mcp/) | 客户端通过 stdio 调用只读工具，需先装依赖 | 终端看工具名和原文，不生成报告 |
+| [examples/replay-lab](examples/replay-lab/) | 给旧答案评分，或导出报告换台电脑核验 | 评分看终端，导出看命令指定的目录，示例用 `.runs/reader-export/` |
+| [examples/my-agent](examples/my-agent/) | 在终端问自己的资料，确认后保存草稿 | 仓库根目录下的 `my-agent/资料/` 和 `my-agent/草稿/`，与示例源码分开 |
+
+配套练习[方法卡与两份数据快照](examples/research-workbench/lessons/skill-and-snapshots/)也放在研究工作台里，可以用来区分方法卡的建议和宿主的授权。
+
+**第 20 章用到两套记录。** 20.1 开头和 20.7 查文档台的 `read-b`。`tool_dispatched` 记下准备交给工具的请求，读到了什么要看同一编号的 `tool_returned`。从代码 20-2 到 20.6 用研究工作台。看 `observe` 里 `publish_report` 的结果，`dispatched: true` 说明调用了工具，发布是否成功还要看 `status`。
+
+[Python 路线](python/README.md)的文档台和工作台分别用 `.runs/python-desk/` 和 `.runs/python-workbench/`。两种语言的 Mini Agent 共用 `my-agent/`。
 
 先运行最小示例，结果保存在 `.runs/demo/artifacts/save-report/report.md`：
 
@@ -57,7 +67,7 @@ node examples/research-workbench/src/cli.mjs demo
 node examples/research-workbench/src/cli.mjs serve
 ```
 
-打开第二条命令显示的本机地址，可以回读原页、下载报告和数据图表。默认使用模拟网关，断网也能演示；单人本机使用不需要云数据库或登录。也可配置自己的Key，或接入本机无Key模型，见示例说明。
+打开第二条命令显示的本机地址，可以回读原页、下载报告和数据图表。看完回到终端按 Ctrl+C 停止阅读服务。默认使用模拟网关，断网也能演示；单人本机使用不需要云数据库或登录。也可配置自己的Key，或接入本机无Key模型，见示例说明。
 
 <a id="book-labs"></a>
 
@@ -70,7 +80,7 @@ node examples/research-workbench/src/cli.mjs serve
 | 3.2、5、20.7 | `node examples/document-desk/src/demo.mjs` | 在 `.runs/demo/run.jsonl` 里搜“不包含操作历史”，再从第二条引用倒查 `read-b`。[Python 查法](python/README.md#从保存请求查到报告原文) |
 | 3.4 | `node mini-loop.mjs` | 将 `order` 改成 `[1, 3, 2]`，第三次请求读页时会停下。把 `maxCalls` 改成 4，再看第 2 页的原文。 |
 | 5、6 | `node examples/read-page-mcp/check-page.mjs` | 先按下方命令安装依赖。看五组参数里哪些能通过校验。 |
-| 9、15 | `node examples/replay-lab/batches.mjs limits.csv` | 读出下载的表格，比较上限增长与操作次数减少的百分比。 |
+| 9、15 | `node examples/replay-lab/batches.mjs limits.csv` 或 `python3 batches.py`（Windows 可用 `py -3 batches.py`） | 把下载的 `limits.csv` 放在 Lab 根目录，比较上限增长与操作次数减少的百分比。 |
 | 11.10 | `node vector-lab/search.mjs` | 比较关键词与向量查到的页码。仓库带有 BGE-M3 生成的七条向量，可以离线算排名。 |
 | 15 | [导出与核验](examples/replay-lab/README.md#把报告带到另一台机器) | 先按链接页首的命令生成文档台报告。把正文、引用和清单一起带走，再独立核对第二条引用。 |
 | 附录 C | `node check-evidence.mjs` 和 `node check-mixed.mjs` | 分别让两条、一条引用指错页，对照正文和原文。 |

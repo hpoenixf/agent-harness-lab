@@ -144,10 +144,15 @@ def main(args):
         return dict(status="started", pid=child.pid)
     if cmd == "serve":
         if not (args.state / "python.sqlite").is_file():
-            raise ValueError("请先用 demo 生成报告")
+            raise ValueError(f'请先在 Lab 根目录运行 python3 python/lab.py demo --state "{args.state}" 生成报告。')
         with delivery.reader(args.state, args.port) as server:
             print(f"http://127.0.0.1:{server.server_port}", flush=True)
-            server.serve_forever()
+            if sys.stdout.isatty():
+                print("看完回到这个终端，按 Ctrl+C 停止阅读服务。")
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                return
     if cmd == "evaluate":
         return delivery.evaluate(args.state)
     if cmd == "dossier":

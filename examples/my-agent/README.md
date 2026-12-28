@@ -46,7 +46,7 @@ npm run my-agent
 
 > 请给 Mini Agent 增加一个只读工具 list_drafts。问“之前存过哪些草稿”时，让模型自己决定是否调用它。只列出 my-agent/草稿 里普通 .txt 文件的文件名，不读正文，不跟随链接。还没保存过就返回空列表。沿用现有工具的写法，只改 examples/my-agent 下的代码和测试。用临时目录验证有草稿、没有草稿和存在链接三种情况，运行 npm run test:my-agent。不要查看我的资料、草稿或密钥，不要调用真实模型。最后告诉我怎样试用。
 
-改好后再用 `npm run my-agent` 启动，问“之前存过哪些草稿？”把结果和本地文件夹对一下。
+改好后先用临时目录做[离线核对](#check-drafts)。再用 `npm run my-agent` 启动，问“之前存过哪些草稿？”把结果和本地文件夹对一下。想自己动手，可以先看[第 22 章的六层分工和接入示例](#layers)。
 
 ## 换模型或排查问题
 
@@ -54,3 +54,94 @@ npm run my-agent
 - 使用其他支持工具调用的 Chat Completions 服务时，在本机设置 `MY_AGENT_BASE_URL` 和 `MY_AGENT_MODEL`。地址填到 API 根路径，例如 `http://127.0.0.1:1234/v1`。程序会追加 `chat/completions`。自定义服务只使用自己的 `MY_AGENT_API_KEY`，不会沿用 DeepSeek Key。本机免密服务可以留空。
 - 读代码时从 `agent.mjs` 的 `ask` 开始。工具请求、执行结果和下一次模型请求在这里连起来。`tools.mjs` 定义工具和读写范围，`cli.mjs` 处理对话与保存确认。每次提问最多请求模型 6 次。第 6 次可以直接答复。如果它还要求调用工具，程序会在执行前停止，连保存确认也不会弹出。
 - `npm run test:my-agent` 使用临时资料和本地替身，能检查程序行为。真实模型如何选工具、能不能根据新通知改口，需要你在对话里验证。
+
+<a id="layers"></a>
+
+## 第 22 章的六层，在 Mini Agent 里怎么找？
+
+先问一句“之前存过哪些草稿？”如果模型只凭刚才的聊天答出一个文件名，能证明这个文件还在吗？
+
+| 分工 | 这次提问由谁负责 |
+| --- | --- |
+| 用户交互层 | [cli.mjs](cli.mjs) 接收问题、显示调用记录。保存前也在这里让你看拟稿。 |
+| 业务层 | “只列文件名，不读正文”是这次的规则。模型可以看到工具说明，真正限制它能读什么的是宿主代码。 |
+| 服务编排层 | 只在本机查一个目录，结果直接回到对话。没有单独的服务负责发送、重试或跨服务交付。 |
+| 执行引擎层 | [agent.mjs](agent.mjs) 的 `ask` 把请求交给 [tools.mjs](tools.mjs) 的 `execute`，再把回执连同调用编号交给下一轮。 |
+| 模型层 | 模型根据问题和工具说明决定是否请求清单，再根据回执回答。 |
+| 数据与证据层 | `my-agent/草稿/` 里的实际文件可以当场核对。程序没保存历次目录快照，今天的清单不能证明昨天有哪些草稿。 |
+
+Python 版在 [mini_agent.py](../../python/mini_agent.py) 里找 `interactive`、`ask` 和 `execute`。先顺着现成的 `save_draft` 看一次。保存要征得确认，查清单只需返回名字，两次都要把结果交回模型。
+
+### 23.5　加了工具，为什么不用改主循环？
+
+原版只有 `read_note` 和 `save_draft`。你可以自己写，也可以拿下面的例子检查研发 Agent 的改动。任选一种语言。
+
+<details>
+<summary>JavaScript　在 tools.mjs 的 tools 数组里增加一项</summary>
+
+```js
+{
+  name: 'list_drafts',
+  description: '列出已保存的草稿文件名，不读正文。',
+  input: {},
+  async run(_, { home }) {
+    if (!(await lstat(home)).isDirectory()) return { error: '请检查个人目录。' };
+    const dir = join(home, '草稿');
+    try {
+      if (!(await lstat(dir)).isDirectory()) return { error: '请检查草稿目录。' };
+      const entries = await readdir(dir, { withFileTypes: true });
+      return { files: entries.filter(e => e.isFile() && e.name.endsWith('.txt'))
+        .map(e => e.name).sort() };
+    } catch (error) {
+      if (error.code === 'ENOENT') return { files: [] };
+      throw error;
+    }
+  },
+},
+```
+
+`definitions = tools.map(...)` 生成工具清单，`ask` 把它交给 `next`，随问题一起发给模型。`execute` 用 `tools.find(...)` 找到同名工具并调用它的 `run`。重新启动程序后，这两处都能看见新增的那一项。
+
+</details>
+
+<details>
+<summary>Python　在 mini_agent.py 里改两处</summary>
+
+在 `TOOLS` 列表定义之后追加一项。
+
+```python
+TOOLS.append(tool("list_drafts", "列出已保存的草稿文件名，不读正文。", {}))
+```
+
+在 `execute` 里的 `args = call["args"]` 后面加一个分支。
+
+```python
+    if call["name"] == "list_drafts" and args == {}:
+        directory(home)
+        drafts = home / "草稿"
+        try:
+            directory(drafts)
+            entries = list(drafts.iterdir())
+        except FileNotFoundError:
+            return {"files": []}
+        return {"files": sorted(p.name for p in entries
+                                if p.name.endswith(".txt") and S_ISREG(p.lstat().st_mode))}
+```
+
+只改 `TOOLS`，模型能提出请求，宿主却找不到处理它的分支。只改 `execute`，模型收到的工具清单里又缺了这一项。
+
+</details>
+
+<a id="check-drafts"></a>
+
+### 不用 Key 怎么核对？
+
+给自己的离线测试准备一个临时目录。让模型替身先检查收到的工具清单，再请求 `list_drafts`，参数为 `{}`，调用编号为 `d1`。第二次请求里最后一条消息应当是 `role: "tool"`、`tool_call_id: "d1"`。解析它的 `content`，再对照下面的结果。
+
+| 临时目录里有什么 | 例子应当返回什么 |
+| --- | --- |
+| 还没有草稿目录 | `{"files":[]}`，查完也没有新建目录 |
+| 有普通文件 `周末提醒.txt`、`备注.md` 和指向目录外测试文件的链接 `旧通知.txt` | `{"files":["周末提醒.txt"]}`，不含正文 |
+| 整个草稿目录是指向别处的链接 | 返回错误，不列出目标目录里的文件 |
+
+在根目录运行 `npm run test:my-agent` 或 `python3 -m unittest discover -s python -v`。原有测试只覆盖原版行为，记得在测试输出里找到自己新增的用例。最后再用真实模型问一次，检查它会不会主动查清单。

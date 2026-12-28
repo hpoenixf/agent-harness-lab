@@ -4,6 +4,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import StringIO
 import json
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
 import unittest
@@ -107,6 +109,26 @@ class Lab(unittest.TestCase):
         with redirect_stdout(StringIO()) as output:
             retrieval.compare()
         self.assertIn("向量 第 3 页 0.586", output.getvalue())
+
+    def test_batches_from_download(self):
+        # 读者按初读路线跳过第 9 章，只拿到第 15 章的 CSV。
+        workbench.run(self.home)
+        store = Store(self.home)
+        try:
+            _, data, name = delivery.resource(store, "/api/artifacts/limits-csv")
+        finally:
+            store.db.close()
+        csv = self.home / name
+        csv.write_bytes(data)
+        script = Path(__file__).resolve().parents[1] / "batches.py"
+        command = [sys.executable, "-X", "utf8", str(script)]
+        output = subprocess.check_output(command, cwd=self.home, encoding="utf-8")
+        self.assertIn("每次多导出 4000 条，上限提高了 400%", output)
+        self.assertIn("每周从 3 次减到 1 次，操作次数减少了 66.7%", output)
+        csv.write_text("version,maxExportRows\nA,1000\nA,5000\n", encoding="utf-8-sig")
+        result = subprocess.run(command, cwd=self.home, capture_output=True, encoding="utf-8")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("请核对", result.stderr)
 
     def test_bundle(self):
         desk.run(self.home)

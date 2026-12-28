@@ -87,6 +87,7 @@ export async function main(argv = process.argv.slice(2)) {
     if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid port');
     const server = await createReaderServer({ publications, sources, artifacts, port });
     console.log(server.url);
+    if (process.stdout.isTTY) console.log('看完回到这个终端，按 Ctrl+C 停止阅读服务。');
     const close = async () => { await server.close(); };
     process.once('SIGINT', close);
     process.once('SIGTERM', close);

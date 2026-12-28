@@ -41,7 +41,7 @@ python3 python/lab.py serve
 | 12 | `context`、`inspect` | 用摘要里的 sourceId 回读。看 [workbench.py](workbench.py) 的 view 怎样缩短旧回执。 |
 | 13 | `memory` | 对照写入、更正、忘记后的版本和正文。 |
 | 14 | `mixed` | 对照两版的原文，找出报告里缺依据的半句。 |
-| 15 | `serve`、`batches --csv limits.csv` | 下载 CSV，把文件放到 Lab 根目录再算。交付包见下文。 |
+| 15 | `demo`、`serve`、`batches --csv limits.csv` | 先生成报告，再打开阅读页。下载 `limits.csv` 到 Lab 根目录，回到终端按 Ctrl+C 停止服务，再运行第三条命令。 |
 | 16 | `clarify` | 在 [lessons.py](lessons.py) 的第二次 receive 前改回复内容，观察重复、冲突和是否采用。 |
 | 17 | `demo --state .runs/break1 --interrupt-after-save` | 模拟中断，退出码 75。用下方命令继续。 |
 | 18 | `budget` | 最后一步保存有没有额度？在 lessons.py 把 tool_limit 改成 3 再试。 |
@@ -52,6 +52,8 @@ python3 python/lab.py serve
 | 22 | `demo`、`dossier` | 从 [delivery.py](delivery.py) 的 dossier 追到读页结果，再从正文核对增量。 |
 | 23 | `mini --init` | 生成读书会通知。实际对话见下文。 |
 | 附录 C | `evidence`、`mixed`、`wrong --state .runs/error1`、`dossier --state .runs/error1` | 前两项各建新目录。后两项共用一个新目录，看交付通过 10/10 时哪一个数仍算错了。 |
+
+第 15 章可以直接从 `demo` 开始。第 1 章的 `desk` 只生成文档台的报告，阅读页要用研究工作台的报告。即使跳过第 9 章，Lab 根目录也有 [batches.py](../batches.py)。Windows 上下载好 `limits.csv` 后，在根目录运行 `py -3 batches.py` 即可复算。看到旧版要导出 3 次、新版只要 1 次，再对照报告里的说法。
 
 ## 保存、恢复和移交
 
@@ -77,7 +79,7 @@ python3 python/lab.py dossier --state .runs/break1
 
 - 第 11 章若已在本机安装并启动 Ollama，先运行 `ollama pull bge-m3`。下载模型需要联网。再运行 `python3 python/lab.py generate PDF 没网能改吗 自动同步` 和 `python3 python/lab.py vectors --local`。只更新本机的 vectors.local.json。
 - 第 4 章工作台接受支持流式工具调用的 Chat Completions 服务。设置 `HARNESS_BASE_URL`、`HARNESS_MODEL` 和服务需要的 `HARNESS_API_KEY` 后，运行 `python3 python/lab.py demo --live --state .runs/online1`。恢复要同时传 `resume --live --state .runs/online1`。请求和结果取决于实际服务。
-- 第 23 章在自己的终端运行 `python3 python/lab.py mini`。默认用 DeepSeek，核对域名后输入 Key。自定义服务设置 `MY_AGENT_BASE_URL`、`MY_AGENT_MODEL` 和该服务的 `MY_AGENT_API_KEY`。远程调用可能收费，要求、文件名、对话和读取的内容会发给服务。只用有权分享的资料。问“要带书吗”，修改 `my-agent/资料/读书会通知.md` 后输入 `/刷新` 清空对话，再问一次。只有输入“保存”才会写草稿，输入 `/退出` 结束。加工具时改 [mini_agent.py](mini_agent.py) 的 TOOLS 和 execute，在 [test_lab.py](test_lab.py) 里补测试。
+- 第 23 章在自己的终端运行 `python3 python/lab.py mini`。默认用 DeepSeek，核对域名后输入 Key。自定义服务设置 `MY_AGENT_BASE_URL`、`MY_AGENT_MODEL` 和该服务的 `MY_AGENT_API_KEY`。远程调用可能收费，要求、文件名、对话和读取的内容会发给服务。只用有权分享的资料。问“要带书吗”，修改 `my-agent/资料/读书会通知.md` 后输入 `/刷新` 清空对话，再问一次。只有输入“保存”才会写草稿，输入 `/退出` 结束。加工具时改 [mini_agent.py](mini_agent.py) 的 TOOLS 和 execute，在 [test_lab.py](test_lab.py) 里补测试。参见[六层分工与 Python 接入示例](../examples/my-agent/README.md#layers)。
 
 ## 自测
 
