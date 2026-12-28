@@ -6,6 +6,8 @@ Agent Harness Lab 专注于 **Agent 核心机制的前沿实验、工程教学�
 
 ## 选一本书
 
+小说《从前端老兵到 Agent 工程师》的[投研助手离线示例](examples/journey/先读我.md)有三个练习。重放一次持仓授权，查清“已设置”有没有写入提醒，再让行情多跑一天。
+
 | 书 | 你会做什么 | 第一条命令 |
 | --- | --- | --- |
 | [第一卷 · 入门篇](01-intro/README.md) | 跑一次文档比较，核对来源，做自己的 Mini Agent | `node examples/document-desk/src/demo.mjs` |
