@@ -13,7 +13,8 @@ export async function ask({ home, question, history = [], next, log = () => {}, 
     '\n可读文件名：' + JSON.stringify(context.files);
   const turn = [{ role: 'user', content: question }];
   let proposed = false;
-  for (let round = 0; round < 6; round++) {
+  const maxRequests = 6;
+  for (let round = 1; round <= maxRequests; round++) {
     const messages = [{ role: 'system', content: instructions }, ...history.slice(-6), ...turn];
     const message = await next(messages, definitions);
     turn.push(message);
@@ -22,6 +23,8 @@ export async function ask({ home, question, history = [], next, log = () => {}, 
       if (!message.content?.trim()) throw new Error('模型没有返回答复，请换个问法。');
       return { answer: message.content, history: [...history, turn[0], message].slice(-6) };
     }
+    // 执行工具后还要留一次模型请求，用来读回执并答复用户。
+    if (round === maxRequests) throw new Error(`已用完 ${maxRequests} 次模型请求，末轮工具未执行。`);
     if (calls.length > 8) throw new Error('单次请求的工具太多，已停止。');
     if (calls.some(c => c?.type !== 'function' || !c.id || !c.function?.name) ||
         new Set(calls.map(c => c.id)).size !== calls.length)
@@ -36,7 +39,6 @@ export async function ask({ home, question, history = [], next, log = () => {}, 
       turn.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(result) });
     }
   }
-  throw new Error('这次提问已用完 6 次模型请求。请核对终端中的工具结果。');
 }
 
 export function provider(env) {

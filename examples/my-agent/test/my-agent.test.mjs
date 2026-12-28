@@ -105,6 +105,24 @@ test('保留追问需要的对话，遇到循环有界退出', async t => {
   assert.equal(count, 6);
 });
 
+test('第六次请求可以直接回答，但不能再发起保存', async t => {
+  const home = await setup(t);
+  for (const save of [true, false]) {
+    let count = 0;
+    let approvals = 0;
+    const next = async () => {
+      if (++count < 6) return request('read_note', { name }, String(count));
+      return save ? request('save_draft', { text: '读书会通知' }) : { role: 'assistant', content: '已读完' };
+    };
+    const result = ask({ home, question, next, approve: async () => { approvals++; return true; } });
+    if (save) await assert.rejects(result, /末轮工具未执行/);
+    else assert.equal((await result).answer, '已读完');
+    assert.equal(count, 6);
+    assert.equal(approvals, 0);
+    assert.ok(!(await readdir(home)).includes('草稿'));
+  }
+});
+
 test('兼容端点不接收 DeepSeek Key 或专用字段，也不执行截断的请求', async () => {
   const config = provider({ MY_AGENT_BASE_URL: 'http://127.0.0.1:1234/v1', MY_AGENT_MODEL: 'local', DEEPSEEK_API_KEY: 'private' });
   const next = chat(config, async (url, init) => {

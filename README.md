@@ -10,7 +10,7 @@ Agent Harness Lab 专注于 **Agent 核心机制的前沿实验、工程教学�
 
 | 书 | 你会做什么 | 第一条命令 |
 | --- | --- | --- |
-| [第一卷 · 入门篇](01-intro/README.md) | 跑一次文档比较，核对来源，做自己的 Mini Agent | `node examples/document-desk/src/demo.mjs` |
+| [第一卷 · 从模型调用到可信交付](01-intro/README.md) | 跑一次文档比较，核对来源，做自己的 Mini Agent | `node examples/document-desk/src/demo.mjs` |
 | [第二卷 · 实作篇](02-practice/README.md) | 从空文件写研究助手，按章验收自己的代码，完成剧团项目 | `npm run setup` |
 
 从完整仓库的根目录运行。第二卷使用 Node.js 24.2+ 的 24.x 或 26.x。先用 `npm run lab -- 01` 领取题目，写完运行 `npm run check -- 01`。已有的第一卷命令和文件路径都保留。
@@ -61,16 +61,18 @@ node examples/research-workbench/src/cli.mjs serve
 
 <a id="book-labs"></a>
 
-## 《从零构建 Agent Harness·入门篇》随书练习
+## 《从零构建 Agent Harness：从模型调用到可信交付》随书练习
 
 在 GitHub 选择 **Code → Download ZIP**，解压后进入能看到 `mini-loop.mjs` 的目录。下列命令都在这一层运行。只装了 Python 的读者直接看 [Python 练习表](python/README.md)。
 
 | 章节 | 在终端运行 | 观察什么 |
 | --- | --- | --- |
+| 3.2、5、20.7 | `node examples/document-desk/src/demo.mjs` | 在 `.runs/demo/run.jsonl` 里搜“不包含操作历史”，再从第二条引用倒查 `read-b`。[Python 查法](python/README.md#从保存请求查到报告原文) |
 | 3.4 | `node mini-loop.mjs` | 将 `order` 改成 `[1, 3, 2]`，第三次请求读页时会停下。把 `maxCalls` 改成 4，再看第 2 页的原文。 |
 | 5、6 | `node examples/read-page-mcp/check-page.mjs` | 先按下方命令安装依赖。看五组参数里哪些能通过校验。 |
 | 9、15 | `node examples/replay-lab/batches.mjs limits.csv` | 读出下载的表格，比较上限增长与操作次数减少的百分比。 |
 | 11.10 | `node vector-lab/search.mjs` | 比较关键词与向量查到的页码。仓库带有 BGE-M3 生成的七条向量，可以离线算排名。 |
+| 15 | [导出与核验](examples/replay-lab/README.md#把报告带到另一台机器) | 先按链接页首的命令生成文档台报告。把正文、引用和清单一起带走，再独立核对第二条引用。 |
 | 附录 C | `node check-evidence.mjs` 和 `node check-mixed.mjs` | 分别让两条、一条引用指错页，对照正文和原文。 |
 | 21 | `node examples/replay-lab/records.mjs` | 对照第二批八份记录。另见[评分回放](examples/replay-lab/)。 |
 | 23 | `npm run my-agent -- --init` 和 `npm run test:my-agent` | 在本机初始化并测试，不用 Key。实际对话见 [Mini Agent](examples/my-agent/README.md)。 |

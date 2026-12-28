@@ -52,5 +52,5 @@ npm run my-agent
 
 - DeepSeek 返回 401 时核对 Key，402 时检查 API 余额，429 时稍后再试。
 - 使用其他支持工具调用的 Chat Completions 服务时，在本机设置 `MY_AGENT_BASE_URL` 和 `MY_AGENT_MODEL`。地址填到 API 根路径，例如 `http://127.0.0.1:1234/v1`。程序会追加 `chat/completions`。自定义服务只使用自己的 `MY_AGENT_API_KEY`，不会沿用 DeepSeek Key。本机免密服务可以留空。
-- 读代码时从 `agent.mjs` 的 `ask` 开始。工具请求、执行结果和下一次模型请求在这里连起来。`tools.mjs` 定义工具和读写范围，`cli.mjs` 处理对话与保存确认。每次提问最多请求模型 6 次。
+- 读代码时从 `agent.mjs` 的 `ask` 开始。工具请求、执行结果和下一次模型请求在这里连起来。`tools.mjs` 定义工具和读写范围，`cli.mjs` 处理对话与保存确认。每次提问最多请求模型 6 次。第 6 次可以直接答复。如果它还要求调用工具，程序会在执行前停止，连保存确认也不会弹出。
 - `npm run test:my-agent` 使用临时资料和本地替身，能检查程序行为。真实模型如何选工具、能不能根据新通知改口，需要你在对话里验证。

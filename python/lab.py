@@ -84,6 +84,7 @@ def main(args):
     if cmd == "desk":
         result = desk.run(args.state, interrupt=args.interrupt_after_save)
         print(args.state / desk.REPORT)
+        print(args.state / "run.jsonl")
         return result
     if cmd == "parameters":
         return lessons.parameters()

@@ -12,6 +12,16 @@ python3 python/lab.py serve
 
 两份手册共用 [shared/manuals.json](../shared/manuals.json)。旧版叫 `manual-a-v1`，新版叫 `manual-b-v2`。两本的第 1～4 页依次讲保存、导出、离线和上限。翻到 B 第 2 页，看原文里有没有“不含操作历史”。
 
+## 从保存请求查到报告原文
+
+第 1 章跑完 `desk` 后，终端会打印报告和日志的路径。书里 JavaScript 文档台的 `.runs/demo/` 对应 Python 的 `.runs/python-desk/`。下面三步都用这次运行留下的文件，脚本代替模型提出请求。
+
+1. **第 3.2 节**　在 `run.jsonl` 搜“不包含操作历史”。三行依次是脚本请求保存（`model_returned`）、宿主派发请求（`tool_dispatched`）、工具返回结果（`tool_returned`）。只看前两行，能确定文件已经写好了吗？检查第三行的 `receipt.status` 和 `receipt.publication.attachment.path`，再打开文件核对。
+2. **第 5 章**　搜 `read-b`，对照派发的 `call.args.page` 与回执的 `receipt.source.page`。读一下 `receipt.text`，看它写了哪些导出格式。
+3. **第 20.7 节和表 20-1**　打开报告旁的 `publication.json`，复制第二条引用的 `source.id`。回到日志，在 `tool_returned` 里找出 `receipt.source.id` 相同的所有记录。用其中的 `callId`（这里是 `read-b`）倒查 `model_returned` 的 `response.calls`，再看第一行的运行编号和授权文档。试着解释，为什么只凭第 2 页这个页码分不清两份手册？
+
+如果你用旧版 Lab 做过实验，搜正文可能只找到一行。重跑会沿用已有结果。用 `python3 python/lab.py desk --state .runs/desk-new` 在新目录做一次，以上三步都看新目录，原记录可以保留。
+
 ## 按章动手
 
 表中每个命令都接在 **`python3 python/lab.py`** 后面。例如第 4 章运行 `python3 python/lab.py stream`。同一格里的命令分开运行。第 3 章的手写循环是独立文件。
@@ -19,7 +29,8 @@ python3 python/lab.py serve
 | 章 | 命令 | 从哪里看结果 |
 | --- | --- | --- |
 | 1～2 | `desk` | 打开 `.runs/python-desk/artifacts/save-report/report.md`。在 [desk.py](desk.py) 搜 `BODY`，看脚本有没有读问题。 |
-| 3 | 单独运行 `python3 python/mini_loop.py` | 在 [mini_loop.py](mini_loop.py) 改 `order = [1, 3, 2]`。把 `max_calls` 从 3 改成 4，比较实际读了几页。 |
+| 3.2 | `desk` | [查保存请求和回执](#从保存请求查到报告原文)。 |
+| 3.4 | 单独运行 `python3 python/mini_loop.py` | 在 [mini_loop.py](mini_loop.py) 改 `order = [1, 3, 2]`。把 `max_calls` 从 3 改成 4，比较实际读了几页。 |
 | 4 | `stream` | [gateway.py](gateway.py) 按 index 拼回两次读页请求。 |
 | 5 | `parameters`、`desk` | 两次通过、三次拒绝。在 `.runs/python-desk/run.jsonl` 搜 read-b，对照参数和回执。 |
 | 6 | `mcp` | [mcp_pages.py](mcp_pages.py) 启动子进程，按 stdio 协议发现并调用工具，比较第 99 页和第 0 页。只实现本章需要的协议子集。 |
@@ -35,7 +46,8 @@ python3 python/lab.py serve
 | 17 | `demo --state .runs/break1 --interrupt-after-save` | 模拟中断，退出码 75。用下方命令继续。 |
 | 18 | `budget` | 最后一步保存有没有额度？在 lessons.py 把 tool_limit 改成 3 再试。 |
 | 19 | `permission` | A 里要求打开 C。检查 opened，确认只有 A 被读过。 |
-| 20 | `observe`、`inspect` | 对照请求次数、工具事件、剩余额度和报告。用量未知时保留 null。 |
+| 20.7～20.8 | `desk` | [从第二条引用倒查读页请求](#从保存请求查到报告原文)。 |
+| 20（工作台） | `observe`、`inspect` | 对照请求次数、工具事件、剩余额度和报告。用量未知时保留 null。 |
 | 21 | `evaluate`、`records`、`report`、`batch` | 依次查工作台交付、八次历史运行、文档台报告的两种误判、六道题的分母。 |
 | 22 | `demo`、`dossier` | 从 [delivery.py](delivery.py) 的 dossier 追到读页结果，再从正文核对增量。 |
 | 23 | `mini --init` | 生成读书会通知。实际对话见下文。 |
@@ -43,12 +55,14 @@ python3 python/lab.py serve
 
 ## 保存、恢复和移交
 
-文档台生成文件，工作台在 `.runs/python-workbench/python.sqlite` 保存运行记录和附件。两条语言路线各自保存运行状态。需要互换报告时，用第 15 章的三文件交付包。以下两行分开运行，把 HASH 换成第一行输出的 manifestSha256。目标目录须不存在。
+文档台生成文件，工作台在 `.runs/python-workbench/python.sqlite` 保存运行记录和附件。两条语言路线各自保存运行状态。第 15 章的移交练习用第 1 章文档台的报告。下面的 `export` 默认读取 `.runs/python-desk/`，如果你换过目录，在导出命令末尾加上 `--state .runs/desk-new`。工作台的网页下载另做核对。以下两行分开运行，把 HASH 换成第一行输出的 manifestSha256。目标目录须不存在。
 
 ```sh
 python3 python/lab.py export .runs/to-reader
 python3 python/lab.py verify .runs/to-reader HASH
 ```
+
+核验通过后，打开 `report.md`，对照 `citations.json` 的第 2 条原文，自己判断报告有没有读错。用单独保管的摘要核验 `manifest.json` 和两份文件，只能确认内容有没有变。
 
 做完第 17 章的中断实验，接着运行下面两行。Python 的模拟中断会在退出时释放租约，可以直接恢复。若强行终止进程，等 11 秒再试。核对 revision 仍是 1。
 

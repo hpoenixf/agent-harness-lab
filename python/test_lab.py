@@ -36,6 +36,27 @@ class Lab(unittest.TestCase):
                 self.assertIn(answer, mini_loop.ask(mini_loop.task, limit))
                 self.assertEqual(log.getvalue().count("轮读到"), count)
 
+    def test_desk_save_stages(self):
+        journal = self.home / "run.jsonl"
+
+        def stages():
+            return [json.loads(line) for line in journal.read_text(encoding="utf-8").splitlines()
+                    if "不包含操作历史" in line]
+
+        with self.assertRaises(SystemExit):
+            desk.run(self.home, interrupt=True)
+        self.assertTrue((self.home / desk.REPORT).exists())
+        self.assertEqual([e["type"] for e in stages()], ["model_returned", "tool_dispatched"])
+        publication = desk.run(self.home)
+        proposal, dispatch, result = stages()
+        self.assertEqual(proposal["response"]["calls"], [dispatch["call"]])
+        self.assertEqual(dispatch["call"]["id"], result["callId"])
+        self.assertEqual(result["type"], "tool_returned")
+        self.assertEqual(result["receipt"]["publication"], publication)
+        before = journal.read_bytes()
+        desk.run(self.home)
+        self.assertEqual(journal.read_bytes(), before)
+
     def test_desk_and_replay(self):
         with self.assertRaises(SystemExit):
             desk.run(self.home, interrupt=True)

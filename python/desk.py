@@ -1,4 +1,4 @@
-"""第 1、5、14、21 章与附录 C。故意固定答案，观察出处会不会跟着变。"""
+"""第 1、3、5、14、20、21 章与附录 C。故意固定答案，观察出处会不会跟着变。"""
 from pathlib import Path
 import json
 from materials import A, B, encode, load, sha, source
@@ -22,26 +22,58 @@ def run(folder=DEFAULT, pages=(2, 2), interrupt=False):
         events.append(event)
 
     if not events:
-        record("run_created", pages=pages, grant={"documentIds": [A, B]})
+        record("run_created", runId="comparison-1", pages=pages, grant={"documentIds": [A, B]})
     if list(events[0]["pages"]) != list(pages):
         raise ValueError("请换一个新的练习目录")
     if events[-1]["type"] == "completed":
         return load(folder / REPORT.with_name("publication.json"))
+
+    # 固定脚本代替模型提出请求。恢复时不重复记录已经提出或派发的动作。
+    def propose(calls):
+        for event in events:
+            if event["type"] != "model_returned":
+                continue
+            previous = event["response"]["calls"]
+            if previous and previous[0]["id"] == calls[0]["id"]:
+                if previous != calls:
+                    raise ValueError("同一次请求的参数发生了变化")
+                return previous
+        # 旧版日志可能只有派发或回执，保留当时实际记录的顺序。
+        if any(e["type"] == "tool_dispatched" and e["call"]["id"] == calls[0]["id"] for e in events):
+            return calls
+        record("model_returned", response=dict(text="", calls=calls))
+        return calls
+
+    def dispatch(call):
+        prior = next((e["call"] for e in events if e["type"] == "tool_dispatched"
+                      and e["call"]["id"] == call["id"]), None)
+        if prior is None:
+            record("tool_dispatched", call=call)
+        elif prior != call:
+            raise ValueError("同一调用编号的参数发生了变化")
+
+    reads = [dict(name="read_page", id=call_id, args=dict(documentId=key, page=page))
+             for key, page, call_id in zip((A, B), pages, ("read-a", "read-b"), strict=True)]
     citations = []
-    for key, page, call in zip((A, B), pages, ("read-a", "read-b"), strict=True):
-        prior = next((e for e in events if e.get("callId") == call), None)
+    for call in propose(reads):
+        prior = next((e for e in events if e.get("callId") == call["id"]), None)
         if prior:
             row = prior["receipt"]["source"]
         else:
-            record("tool_dispatched", call=dict(name="read_page", id=call,
-                   args=dict(documentId=key, page=page)))
-            row = source(key, page, events[0]["grant"]["documentIds"], call)
-            record("tool_returned", callId=call, receipt=dict(status="ok", text=row["text"], source=row))
+            dispatch(call)
+            row = source(call["args"]["documentId"], call["args"]["page"],
+                         events[0]["grant"]["documentIds"], call["id"])
+            record("tool_returned", callId=call["id"], receipt=dict(status="ok", text=row["text"], source=row))
         citations.append(dict(number=len(citations) + 1, status="available", source=row))
+
+    save, = propose([dict(id="save-report", name="publish_report",
+                          args=dict(body=BODY, sourceIds=[c["source"]["id"] for c in citations]))])
+    dispatch(save)
+    body = save["args"]["body"]
     lines = [f"[{c['number']}] {r['title']}（{r['version']}），第 {r['page']} 页。"
              for c in citations for r in [c["source"]]]
-    report = (BODY + "\n## 来源\n\n" + "\n".join(lines) + "\n").encode()
-    publication = dict(body=BODY, citations=citations,
+    report = (body + "\n## 来源\n\n" + "\n".join(lines) + "\n").encode()
+    publication = dict(body=body, citations=citations,
                        attachment=dict(path=REPORT.as_posix(), sha256=sha(report), mediaType="text/markdown"))
     (folder / REPORT.parent).mkdir(parents=True, exist_ok=True)
     for path, data in [(folder / REPORT, report),
@@ -54,7 +86,10 @@ def run(folder=DEFAULT, pages=(2, 2), interrupt=False):
                 out.write(data)
     if interrupt:
         raise SystemExit(75)
-    record("tool_returned", callId="save-report", receipt=dict(status="ok", publication=publication))
+    if not any(e.get("callId") == save["id"] for e in events):
+        record("tool_returned", callId=save["id"], receipt=dict(status="ok", publication=publication))
+    if events[-1]["type"] != "model_returned":
+        record("model_returned", response=dict(text="报告已保存，可按引用回读两版手册的原文。", calls=[]))
     record("completed")
     return publication
 

@@ -30,6 +30,13 @@ class Parity(unittest.TestCase):
             py, node = root/"py", root/"js"
             desk.run(py)
             run("node", "examples/document-desk/src/demo.mjs", "--state", node)
+            # 第 3、5、20 章要能沿同一组请求、派发和回执倒查引用。
+            def trace(folder):
+                events = [json.loads(line) for line in (folder/"run.jsonl").read_text(encoding="utf-8").splitlines()]
+                return [(e["type"], e.get("runId"), e.get("response"), e.get("call"), e.get("callId"))
+                        for e in events if e["type"] in {"run_created", "model_returned", "tool_dispatched", "tool_returned"}]
+
+            self.assertEqual(trace(py), trace(node))
             self.assertEqual((py/desk.REPORT).read_bytes(), (node/desk.REPORT).read_bytes())
             self.assertEqual(js("score", "report", node/desk.REPORT)["comparison"],
                              replay.replay(py/desk.REPORT)["comparison"])
