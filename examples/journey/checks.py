@@ -35,6 +35,11 @@ def replay(limit, missing):
 
 class Journey(unittest.TestCase):
     def test_keyword(self):
+        # Replay the first rule in chapter 4 before trying a blanket switch to quotes.
+        query = "查一下今天的黄金价格。"
+        legacy_route = lambda text: "查持仓" if "黄金" in text else "其他"
+        self.assertEqual(legacy_route(query), "查持仓")
+        self.assertNotEqual(legacy_route(query), "查行情")
         cases = [("黄金周旅游客流", "旅游"), ("去年黄金周金价", "历史行情"),
                  ("黄金周前黄金基金赎回到账", "赎回规则")]
         legacy = ["历史行情" if "黄金" in q else "其他" for q, _ in cases]
