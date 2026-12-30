@@ -1,4 +1,4 @@
-"""Offline illustration for Appendix 7. No model, live prices or push provider."""
+"""Offline illustration for Appendix 3. No model, live prices or push provider."""
 import sys
 
 def replay(version, policy, days):

@@ -5,6 +5,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 
+DATA = json.loads(Path(__file__).with_name("cases.json").read_text(encoding="utf8"))
+
+
 def collect(parts):
     """One reply per call. The first chunk at each position must carry an ID."""
     slots = {}
@@ -36,18 +39,17 @@ def replay(limit, missing):
 class Journey(unittest.TestCase):
     def test_keyword(self):
         # Replay the first rule in chapter 4 before trying a blanket switch to quotes.
-        query = "查一下今天的黄金价格。"
+        query = DATA["keyword"]["query"]
         legacy_route = lambda text: "查持仓" if "黄金" in text else "其他"
         self.assertEqual(legacy_route(query), "查持仓")
         self.assertNotEqual(legacy_route(query), "查行情")
-        cases = [("黄金周旅游客流", "旅游"), ("去年黄金周金价", "历史行情"),
-                 ("黄金周前黄金基金赎回到账", "赎回规则")]
+        cases = DATA["keyword"]["cases"]
         legacy = ["历史行情" if "黄金" in q else "其他" for q, _ in cases]
         self.assertEqual([q for (q, want), got in zip(cases, legacy) if want != got],
                          [cases[0][0], cases[2][0]])
 
     def test_evidence(self):
-        tables = {"A": {"甲", "乙"}, "B": {"乙", "丙"}}
+        tables = {k: set(DATA["evidence"][k]) for k in ("A", "B")}
         def compare():
             if not all(k in tables for k in ("A", "B")):
                 return None
@@ -56,13 +58,12 @@ class Journey(unittest.TestCase):
         self.assertEqual(compare(), {"乙"})
         del tables["B"]
         self.assertIsNone(compare())
-        tables["B"] = {"丁"}
+        tables["B"] = set(DATA["evidence"]["other"])
         self.assertEqual(compare(), set())
 
     def test_fragments(self):
-        first = (0, 7, '{"file":"样表",')
-        last = (0, None, '"page":2}')
-        result = collect([first, (1, 8, '{"page":3}'), last])
+        first, middle, last = DATA["fragments"]
+        result = collect([first, middle, last])
         self.assertEqual(result[0], (7, {"file": "样表", "page": 2}))
         self.assertEqual(result[1], (8, {"page": 3}))
         for bad in ([last], [first, (0, 9, last[2])], [first]):
@@ -70,7 +71,7 @@ class Journey(unittest.TestCase):
                 collect(bad)
 
     def test_context(self):
-        sent = [["A"], ["A", "B"], ["A", "B", "C"]]
+        sent = DATA["context"]
         def repeats(rows):
             items = [item for row in rows for item in row]
             return len(items) - len(set(items))
@@ -83,7 +84,7 @@ class Journey(unittest.TestCase):
             menu = next((v for k, v in history if k == "menu"), None)
             choice = next((v for k, v in history if k == "choice"), None)
             return menu[2 - choice] if menu and choice in (1, 2) else "ask"
-        for order in [("黄豆", "绿豆"), ("绿豆", "黄豆")]:
+        for order in DATA["followup"]:
             log = [("menu", order), ("choice", 2), ("result", order[1])]
             self.assertEqual(other(log[-2:]), "ask")
             self.assertEqual(other(log), order[0])
@@ -94,18 +95,18 @@ class Journey(unittest.TestCase):
         # Synthetic elapsed milliseconds. A progress message stops only one clock.
         def times(events):
             return events[0][0], next((t for t, kind in events if kind == "answer"), None)
-        solo = times([(350, "answer")])
-        busy = times([(120, "progress"), (1600, "answer")])
+        solo = times(DATA["wait"]["solo"])
+        busy = times(DATA["wait"]["busy"])
         self.assertLess(busy[0], solo[0])
         self.assertGreater(busy[1], solo[1])
-        self.assertEqual(times([(120, "progress")]), (120, None))
+        self.assertEqual(times(DATA["wait"]["busy"][:1]), (120, None))
 
     def test_alert_queue(self):
         # FIFO, one job per slot. Distinct alerts do not imply distinct questions.
         def ahead(automatic):
             queue = []
             notifications = set()
-            for alert in range(40):
+            for alert in range(DATA["alert_queue"]):
                 notifications.add(alert)
                 if automatic:
                     queue.append(("extra", alert))
@@ -117,13 +118,13 @@ class Journey(unittest.TestCase):
     def test_silent(self):
         def run(day, muted_day, enabled):
             return enabled, enabled and day != muted_day
-        self.assertEqual(run(1, 1, True), (True, False))
-        self.assertEqual(run(2, 1, True), (True, True))
-        self.assertEqual(run(2, 1, False), (False, False))
+        self.assertEqual(run(*DATA["silent"][0]), (True, False))
+        self.assertEqual(run(*DATA["silent"][1]), (True, True))
+        self.assertEqual(run(*DATA["silent"][2]), (False, False))
 
     def test_paraphrase(self):
         # Fixed synthetic replies. Do not drop missing answers from the denominator.
-        questions = ("涨回我的成本价", "等我回了本")
+        questions = DATA["paraphrase"]
         def score(replies):
             return sum(replies.get(q) == "cost" for q in questions), len(questions)
         first = {questions[0]: "cost", questions[1]: "ask"}
@@ -135,22 +136,23 @@ class Journey(unittest.TestCase):
     def test_partial_write(self):
         with TemporaryDirectory() as root:
             body, source = Path(root, "body"), Path(root, "source")
-            source.write_bytes(b"older source")
-            body.write_bytes(b"report")
+            report, old, fresh = [s.encode() for s in DATA["partial_write"]]
+            source.write_bytes(old)
+            body.write_bytes(report)
             with self.assertRaises(FileExistsError):
                 with source.open("xb") as out:
-                    out.write(b"new source")
+                    out.write(fresh)
             recovered = Path(root, "source-2")
-            recovered.write_bytes(b"new source")
+            recovered.write_bytes(fresh)
             self.assertEqual((body.read_bytes(), source.read_bytes(), recovered.read_bytes()),
-                             (b"report", b"older source", b"new source"))
+                             (report, old, fresh))
 
     def test_download(self):
         allowed = {"A"}
         def fetch(user, ticket, now):
             owner, expires = ticket
             return user == owner and user in allowed and now < expires
-        ticket = ("A", 60)
+        ticket = DATA["download"]
         allowed.clear()
         self.assertFalse(fetch("A", ticket, 20))
         allowed.update(["A", "B"])
@@ -159,9 +161,9 @@ class Journey(unittest.TestCase):
         self.assertTrue(fetch("A", ("A", 130), 70))
 
     def test_rounds(self):
-        self.assertEqual(replay(4, False), (4, {4}))
-        self.assertEqual(replay(12, True), (12, {4}))
-        self.assertEqual(replay(12, False), (5, set()))
+        self.assertEqual(replay(*DATA["rounds"][0]), (4, {4}))
+        self.assertEqual(replay(*DATA["rounds"][1]), (12, {4}))
+        self.assertEqual(replay(*DATA["rounds"][2]), (5, set()))
 
 
 if __name__ == "__main__":

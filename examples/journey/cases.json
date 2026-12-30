@@ -1,0 +1,17 @@
+{
+  "keyword": {
+    "query": "查一下今天的黄金价格。",
+    "cases": [["黄金周旅游客流", "旅游"], ["去年黄金周金价", "历史行情"], ["黄金周前黄金基金赎回到账", "赎回规则"]]
+  },
+  "evidence": {"A": ["甲", "乙"], "B": ["乙", "丙"], "other": ["丁"]},
+  "fragments": [[0,7,"{\"file\":\"样表\","], [1,8,"{\"page\":3}"], [0,null,"\"page\":2}"]],
+  "context": [["A"], ["A","B"], ["A","B","C"]],
+  "followup": [["黄豆","绿豆"], ["绿豆","黄豆"]],
+  "wait": {"solo": [[350,"answer"]], "busy": [[120,"progress"],[1600,"answer"]]},
+  "alert_queue": 40,
+  "silent": [[1,1,true],[2,1,true],[2,1,false]],
+  "paraphrase": ["涨回我的成本价","等我回了本"],
+  "partial_write": ["report","older source","new source"],
+  "download": ["A",60],
+  "rounds": [[4,false],[12,true],[12,false]]
+}
