@@ -43,7 +43,7 @@ check('同组，无授权', false, 'full', publicOnly)
 disabled.add(holdings.name)
 check('有授权，已停用', true, 'full', publicOnly)
 disabled.clear()
-check('解释溢价，直答', true, 'direct', [])
+check('解释持仓，直答', true, 'direct', [])
 check('查询持仓，按需选择', true, 'portfolio', ['查持仓'])
 check('查询持仓，无授权', false, 'portfolio', [])
 // Recheck at execution, even if the description was sent before revocation.
