@@ -8,10 +8,14 @@ const tools = [{name:'查持仓',help:'查询基金份额。基金名留空则�
 type Request = {id:number,name:string,fund:string}
 const call = {id:1,name:'查持仓',fund:''}
 let reads=0
-function execute(input:Request|string, allowed:boolean) {
-  if(typeof input==='string' || input.name!==tools[0].name || !allowed) return null
+const handlers=new Map([['查持仓',(fund:string)=>{
   reads++
-  return {id:input.id, rows:holdings.filter(row=>!input.fund || row.name===input.fund)}
+  return holdings.filter(row=>!fund || row.name===fund)
+}]])
+function execute(input:Request|string, allowed:boolean) {
+  if(typeof input==='string' || !allowed) return null
+  const run=handlers.get(input.name)
+  return run ? {id:input.id,rows:run(input.fund)} : null
 }
 assert.equal(execute('请查持仓',true),null)
 assert.equal(execute(call,false),null)
@@ -29,21 +33,27 @@ function message(rows:typeof holdings|null) {
 assert.notEqual(message([]),message(null))
 console.log('甲',message([]),'乙',message(null))
 
-// 11 章。模拟同一机构、已核对季度的两张表。空数组代表有表但未列示。
-type Table = {code:string,shares:number}[]
-function publish(previous:Table,current:Table|null,_draft:string) {
-  if(current===null) return '缺二季度报告，没法比'
-  const a=previous.find(x=>x.code==='远帆'), b=current.find(x=>x.code==='远帆')
-  if(!b) return '本期未列示'
-  if(!a) return '上期未列示'
-  const diff=b.shares-a.shares
-  return diff===0?'持平':(diff>0?'多':'少')+Math.abs(diff)+'股'
+// 11 章。两份测试报告都只取同一家机构的同一只股票，单位为股。
+let comparisons=0
+function compare(june:number|null, _modelText:string) {
+  if(june===null) return {delta:null,text:'缺二季度报告，没法比'}
+  comparisons++
+  const march=60000
+  const delta=june-march
+  const text=delta===0?'两次都是六万股':
+    '比三月底'+(delta<0?'少':'多')+Math.abs(delta)+'股'
+  return {delta,text}
 }
-const compare=(t:Table|null)=>publish([{code:'远帆',shares:60000}],t,'六万股全卖了')
-assert.equal(compare(null),'缺二季度报告，没法比')
-assert.equal(compare([]),'本期未列示')
-assert.equal(compare([{code:'远帆',shares:40000}]),'少20000股')
-assert.equal(compare([{code:'远帆',shares:0}]),'少60000股')
+const wrong='六万股全卖了'
+const missing=compare(null,wrong)
+assert.deepEqual(missing,{delta:null,text:'缺二季度报告，没法比'})
+assert.equal(comparisons,0)
+const same=compare(60000,wrong)
+const fewer=compare(40000,wrong)
+assert.deepEqual(same,{delta:0,text:'两次都是六万股'})
+assert.deepEqual(fewer,{delta:-20000,text:'比三月底少20000股'})
+assert.equal(comparisons,2)
+console.table([missing,same,fewer])
 
 // 13 章。手动放行第二路，不靠定时器赌先后。
 const black=Promise.withResolvers<string>()
@@ -57,6 +67,21 @@ black.reject(new Error('超时'))
 await second
 assert.deepEqual(screen,['黄豆第一','黑豆超时，不能比较'])
 
+// 16 章。断线时故意丢掉已读回执。重连查状态，不再发起模型请求。
+const server = new Map<string,string>()
+let requests=0
+function ask(id:string) {
+  server.set(id,'送达')
+  requests++
+}
+ask('Q1')
+let screenState=server.get('Q1')
+server.set('Q1','已读')
+assert.equal(screenState,'送达')
+screenState=server.get('Q1')
+assert.equal(screenState,'已读')
+assert.equal(requests,1)
+
 // 19、25 章。虚构日历，依次给出已经收盘的日期。
 const closes=['周四','周五','下周一']
 function latest(days:string[]) {
@@ -66,4 +91,4 @@ function latest(days:string[]) {
 assert.equal(latest(['周四']),null)
 assert.deepEqual(latest(closes.slice(0,2)),['周四','周五']) // 下周一上午试发
 assert.deepEqual(latest(closes),['周五','下周一']) // 下周一收盘后再取
-console.log('三种持仓材料、两路日报、两次取交易日均通过')
+console.log('三份比较结果、两路日报、断线补回执和交易日检查通过')
