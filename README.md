@@ -6,7 +6,7 @@ Agent Harness Lab 专注于 **Agent 核心机制的前沿实验、工程教学�
 
 ## 选一本书
 
-小说《从前端老兵到 Agent 工程师》的[投研助手离线示例](examples/journey/先读我.md)对应六篇 34 章。先在 `examples/journey` 用 Node.js 24 运行 `node checks.ts`（也可用 Python 3.11+ 运行 `python3 checks.py`），重现“黄金周”误判等 12 项检查。另有五个独立练习，分别查持仓授权、工具分组、工具选择回归、提醒写入和跨天触发。用 `node route-regression.ts` 对照查收盘价和解释收盘价。用 `node tool-groups.ts` 对照同一件工具换组前后的请求。
+小说《从前端老兵到 Agent 工程师》的[投研助手离线示例](examples/journey/先读我.md)对应六篇 35 章。先在 `examples/journey` 用 Node.js 24 运行 `node checks.ts`（也可用 Python 3.11+ 运行 `python3 checks.py`），重现“黄金周”误判等 12 项检查。另有六个独立练习，分别查持仓授权、工具分组、工具选择回归、提醒写入、跨天触发和记忆迁移与复测。用 `node feedback-checks.ts` 核对哪些偏好进了请求，哪些对照只换了模型。用 `node route-regression.ts` 对照查收盘价和解释收盘价。用 `node tool-groups.ts` 对照同一件工具换组前后的请求。
 
 | 书 | 你会做什么 | 第一条命令 |
 | --- | --- | --- |
