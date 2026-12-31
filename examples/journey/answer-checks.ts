@@ -53,12 +53,52 @@ active=true
 receive('次日公告')
 assert.deepEqual(seen,['次日公告'])
 
-// 第 33 章。只补一次，缺单位时保留三行正文和原表入口。
-const report = (unit:string, retry:string) => ({
-  text:'八万、六万、四万股', source:'原表', chart:(unit || retry)==='万股'
-})
-assert(report('','万股').chart)
-assert.deepEqual(report('',''),{text:'八万、六万、四万股',source:'原表',chart:false})
+// 第 12、33 章。原表来自本次获准查询的三份报告，不从模型回填的数据取。
+const rows = [
+  {id:'R0',date:'去年底',stock:'远帆科技',shares:80000},
+  {id:'R1',date:'三月底',stock:'远帆科技',shares:60000},
+  {id:'R2',date:'六月底',stock:'远帆科技',shares:40000}
+]
+const points=rows.map(({id,date,stock,shares})=>({id,date,stock,value:shares/10000}))
+type Chart={unit:string, data:typeof points}
+function valid({unit,data}:Chart) {
+  const scale=unit==='万股'?10000:unit==='股'?1:0
+  return scale>0 && data.length===rows.length && rows.every((row,i)=>{
+    const p=data[i]
+    return p?.id===row.id && p.date===row.date && p.stock===row.stock &&
+      Number.isFinite(p.value) && p.value*scale===row.shares
+  })
+}
+function report(first:Chart, repair:()=>Chart) {
+  const chart=first.unit ? first : repair() // 只给缺单位的输入一次补填机会
+  return {text:rows.map(r=>r.shares/10000).join('、')+'万股',source:'原表',chart:valid(chart)}
+}
+const ok={unit:'万股',data:points}
+const blank={...ok,unit:''}
+let retries=0
+const fallback={text:'8、6、4万股',source:'原表',chart:false}
+assert(report(blank,()=>ok).chart)
+assert.deepEqual(report(blank,()=>{retries++;return blank}),fallback)
+assert.equal(retries,1)
+const altered={...ok,data:points.map((p,i)=>i===2?{...p,value:6}:p)}
+assert.deepEqual(report(altered,()=>assert.fail('不能用补单位掩盖错数')),fallback)
+assert.deepEqual(report(blank,()=>altered),fallback)
+assert(valid({unit:'股',data:points.map(p=>({...p,value:p.value*10000}))}))
+for(const change of [{id:'R1'},{stock:'别家公司'},{date:'三月底'}]) {
+  assert(!valid({...ok,data:points.map((p,i)=>i===2?{...p,...change}:p)}))
+}
+
+// 附录四。段号只在一份报告的一个版本中有效。
+const links=[
+  ['甲',1,1,7],['甲',1,1,8],['甲',1,2,9],['甲',2,2,8],['乙',1,2,7]
+] as const
+function refs(book:string,version:number,paragraph:number) {
+  return links.filter(([b,v,p])=>b===book && v===version && p===paragraph).map(r=>r[3])
+}
+assert.deepEqual(refs('甲',1,1),[7,8])
+assert.deepEqual(refs('甲',1,2),[9])
+assert.deepEqual(refs('甲',2,2),[8])
+assert.deepEqual(refs('乙',1,2),[7])
 
 // 第 35 章。两个入口共用业务判断，重试同一委托只建一条。
 const created = new Map<string,{price:number,reminder:number}>()
