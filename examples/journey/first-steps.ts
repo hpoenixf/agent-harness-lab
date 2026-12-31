@@ -33,27 +33,46 @@ function message(rows:typeof holdings|null) {
 assert.notEqual(message([]),message(null))
 console.log('甲',message([]),'乙',message(null))
 
-// 11 章。两份测试报告都只取同一家机构的同一只股票，单位为股。
+// 第 11 章。模型已选“销量对比”。测试公告用同一年的当月总销量，单位为辆。
+type Notice = {company:string,month:number,cars:number,allowed:boolean}
+const april:Notice={company:'远帆汽车',month:4,cars:60000,allowed:true}
+const may:Notice={...april,month:5,cars:40000}
+const archive=new Map<string,Notice>([['A',april],['M',may],
+  ['other',{...may,company:'另一家车厂'}],['denied',{...may,allowed:false}]])
+function lookup(id:string,month:number) {
+  const n=archive.get(id)
+  return n?.allowed && n.company===april.company && n.month===month &&
+    Number.isSafeInteger(n.cars) && n.cars>=0 ? n.cars : null
+}
 let comparisons=0
-function compare(june:number|null, _modelText:string) {
-  if(june===null) return {delta:null,text:'缺二季度报告，没法比'}
-  comparisons++
-  const march=60000
-  const delta=june-march
-  const text=delta===0?'两次都是六万股':
-    '比三月底'+(delta<0?'少':'多')+Math.abs(delta)+'股'
+function subtract(a:number,b:number) { comparisons++; return b-a }
+function compare(id:string, _modelText:string) {
+  const a=lookup('A',4), b=lookup(id,5)
+  if(a===null || b===null) return {delta:null,text:'没查到可用的销量公告，暂时没法比'}
+  const delta=subtract(a,b)
+  const text=delta===0 ? '两个月都卖了'+a+'辆' :
+    (b===0?'五月一辆也没卖，比四月':'五月比四月')+
+    (delta<0?'少卖了':'多卖了')+Math.abs(delta)+'辆'
   return {delta,text}
 }
-const wrong='六万股全卖了'
-const missing=compare(null,wrong)
-assert.deepEqual(missing,{delta:null,text:'缺二季度报告，没法比'})
+const wrong='五月一辆也没卖，比四月少卖了六万辆。'
+archive.delete('M')
+const missing=compare('M',wrong)
+assert.equal(missing.delta,null)
+assert(!missing.text.includes('一辆也没卖'))
+for(const bad of ['远帆汽车','other','A','denied']) assert.equal(compare(bad,wrong).delta,null)
 assert.equal(comparisons,0)
-const same=compare(60000,wrong)
-const fewer=compare(40000,wrong)
-assert.deepEqual(same,{delta:0,text:'两次都是六万股'})
-assert.deepEqual(fewer,{delta:-20000,text:'比三月底少20000股'})
-assert.equal(comparisons,2)
-console.table([missing,same,fewer])
+archive.set('M',{...may,cars:60000})
+const same=compare('M',wrong)
+archive.set('M',{...may,cars:0})
+const zero=compare('M',wrong)
+archive.set('M',may)
+const fewer=compare('M',wrong)
+assert.deepEqual(same,{delta:0,text:'两个月都卖了60000辆'})
+assert.deepEqual(zero,{delta:-60000,text:'五月一辆也没卖，比四月少卖了60000辆'})
+assert.deepEqual(fewer,{delta:-20000,text:'五月比四月少卖了20000辆'})
+assert.equal(comparisons,3)
+console.table([missing,same,zero,fewer])
 
 // 13 章。手动放行第二路，不靠定时器赌先后。
 const black=Promise.withResolvers<string>()
@@ -91,4 +110,4 @@ function latest(days:string[]) {
 assert.equal(latest(['周四']),null)
 assert.deepEqual(latest(closes.slice(0,2)),['周四','周五']) // 下周一上午试发
 assert.deepEqual(latest(closes),['周五','下周一']) // 下周一收盘后再取
-console.log('三份比较结果、两路日报、断线补回执和交易日检查通过')
+console.log('四份销量比较结果、两路日报、断线补回执和交易日检查通过')
