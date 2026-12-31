@@ -6,7 +6,7 @@ Agent Harness Lab 专注于 **Agent 核心机制的前沿实验、工程教学�
 
 ## 选一本书
 
-小说《从前端老兵到 Agent 工程师》的[投研助手离线示例](examples/journey/先读我.md)对应六篇 30 章。先在 `examples/journey` 用 Node.js 24 运行 `node checks.ts`（也可用 Python 3.11+ 运行 `python3 checks.py`），重现“黄金周”误判等 12 项检查。另有四个独立练习，分别查持仓授权、工具分组、提醒写入和跨天触发。用 `node tool-groups.ts` 对照同一件工具换组前后的请求。
+小说《从前端老兵到 Agent 工程师》的[投研助手离线示例](examples/journey/先读我.md)对应六篇 31 章。先在 `examples/journey` 用 Node.js 24 运行 `node checks.ts`（也可用 Python 3.11+ 运行 `python3 checks.py`），重现“黄金周”误判等 12 项检查。另有五个独立练习，分别查持仓授权、工具分组、工具选择回归、提醒写入和跨天触发。用 `node route-regression.ts` 对照收盘价和回购上限。用 `node tool-groups.ts` 对照同一件工具换组前后的请求。
 
 | 书 | 你会做什么 | 第一条命令 |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Agent Harness Lab 专注于 **Agent 核心机制的前沿实验、工程教学�
 
 - **做自己的 Mini Agent**：用 Codex、DeepSeek Harness（dsh）或你常用的研发 Agent 打开 Lab，复制[这段提示词](examples/my-agent/README.md#start)。在自己的终端运行 `npm run my-agent`，按提示粘贴 Key，就能用自己的资料提问、保存草稿。默认请求 DeepSeek，按用量计费。准备和测试都不需要 Key。
 
-- **跟书练习**：先跑最小文档比较，再到研究工作台查看执行记录。[按章节找脚本](#book-labs) · [第 4、12 章的参数与回执](01-intro/README.md#code) · [第 23 章的六层分工](examples/my-agent/README.md#layers)。下载一次仓库就能做完各章练习，第 23 章也在同一个根目录运行。
+- **跟书练习**：先跑最小文档比较，再到研究工作台查看执行记录。[按章节找脚本](#book-labs) · [第 4、13 章的参数与回执](01-intro/README.md#code) · [第 24 章的六层分工](examples/my-agent/README.md#layers)。下载一次仓库就能做完各章练习，第 24 章也在同一个根目录运行。
 - **课堂演示**：在离线回放中故意改错一页出处，让学生解释为什么报告能下载，引用却不成立。
 - **研究机制**：从文末的研究问题选一个，保持输入和预算一致，每次只改变一个因素。保留失败样例和适用边界。
 
@@ -50,7 +50,7 @@ JavaScript 版需要内置 SQLite 免参数可用的正式版 Node.js（22.x 从
 
 配套练习[方法卡与两份数据快照](examples/research-workbench/lessons/skill-and-snapshots/)也放在研究工作台里，可以用来区分方法卡的建议和宿主的授权。
 
-**第 20 章用到两套记录。** 20.1 开头和 20.7 查文档台的 `read-b`。`tool_dispatched` 记下准备交给工具的请求，读到了什么要看同一编号的 `tool_returned`。从代码 20-2 到 20.6 用研究工作台。看 `observe` 里 `publish_report` 的结果，`dispatched: true` 说明调用了工具，发布是否成功还要看 `status`。
+**第 21 章用到两套记录。** 20.1 开头和 20.7 查文档台的 `read-b`。`tool_dispatched` 记下准备交给工具的请求，读到了什么要看同一编号的 `tool_returned`。从代码 20-2 到 20.6 用研究工作台。看 `observe` 里 `publish_report` 的结果，`dispatched: true` 说明调用了工具，发布是否成功还要看 `status`。
 
 [Python 路线](python/README.md)的文档台和工作台分别用 `.runs/python-desk/` 和 `.runs/python-workbench/`。两种语言的 Mini Agent 共用 `my-agent/`。
 
@@ -95,7 +95,7 @@ node examples/read-page-mcp/check-page.mjs
 node examples/read-page-mcp/client.mjs
 ```
 
-第 11 章想换个问题，可以选做向量生成。启动本机 Ollama，运行 `ollama pull bge-m3`。在 `vector-lab/make-vectors.mjs` 里改 `questions`，运行 `node vector-lab/make-vectors.mjs`，再运行 `node vector-lab/search.mjs --local`。新生成的文件是 `vectors.local.json`，原样本保留。
+第 12 章想换个问题，可以选做向量生成。启动本机 Ollama，运行 `ollama pull bge-m3`。在 `vector-lab/make-vectors.mjs` 里改 `questions`，运行 `node vector-lab/make-vectors.mjs`，再运行 `node vector-lab/search.mjs --local`。新生成的文件是 `vectors.local.json`，原样本保留。
 
 附录 C 还有一个实验。下面两份报告都能下载，但其中一份把增量写成了 5000 条。请在同一个 Bash 窗口里运行。
 
