@@ -61,19 +61,22 @@ assert(report('','万股').chart)
 assert.deepEqual(report('',''),{text:'八万、六万、四万股',source:'原表',chart:false})
 
 // 第 35 章。两个入口共用业务判断，重试同一委托只建一条。
-const created = new Map<string,number>()
+const created = new Map<string,{price:number,reminder:number}>()
 function submit(_entry:'手填'|'对话',id:string,allowed:boolean,price:number) {
   if (!allowed || !Number.isFinite(price) || price<=0) return '拒绝'
-  if (created.has(id)) return created.get(id)===price?'已办':'条件冲突'
-  created.set(id,price)
-  return '新建'
+  const old=created.get(id)
+  if (old) return old.price===price?old.reminder:'条件冲突'
+  const reminder=73+created.size
+  created.set(id,{price,reminder})
+  return reminder
 }
 for (const entry of ['手填','对话'] as const) {
   assert.equal(submit(entry,'A',false,100),'拒绝')
   assert.equal(submit(entry,'A',true,0),'拒绝')
 }
-assert.equal(submit('手填','A',true,100),'新建')
-assert.equal(submit('对话','A',true,100),'已办')
+assert.equal(submit('手填','A',true,100),73)
+assert.equal(submit('对话','A',true,100),73)
 assert.equal(submit('对话','A',true,99),'条件冲突')
 assert.equal(created.size,1)
+assert.equal(submit('对话','B',true,100),74) // 明确另办一条，条件相同也有新号
 console.log('提问追踪、时间并列、直答、授权、追踪复位、图表和共用入口检查通过')
