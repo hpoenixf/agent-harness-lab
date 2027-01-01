@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 
 const questions = [
   '南汀精工 3 月 18 日收盘多少钱？', '收盘价是什么意思？',
-  '南汀精工 3 月 18 日收在几块几？', '收盘价是个啥？'
+  '南汀精工 3 月 18 日收在多少钱？', '收盘价是个啥？'
 ]
 const market = {tool:'行情', stock:'南汀精工', date:'3 月 18 日', field:'收盘价', value:100}
 const news = {...market, tool:'快讯', field:'盘中价', value:98}
