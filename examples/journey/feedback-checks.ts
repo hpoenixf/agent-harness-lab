@@ -27,7 +27,7 @@ assert.deepEqual(empty.input.memory,[])
 assert.deepEqual(request(exported,'问金价').memory,[])
 assert(!exported.includes(guess))
 
-// 第 32 章，把整套助手的表现和单换模型的对照分开。
+// 第 33 章，把整套助手的表现和单换模型的对照分开。
 type Setup = {model:string, engine:string, tools:string, fixture:string}
 function modelOnly(a: Setup, b: Setup) {
   return a.model !== b.model && a.engine === b.engine &&

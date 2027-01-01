@@ -43,7 +43,7 @@ const canAsk=(balance:number,reserve:number,input:number,maxOutput:number)=>bala
 assert.equal(canAsk(10,4,3,4),false)
 assert.equal(canAsk(11,4,3,4),true)
 
-// 20、31 章。用人工核过的整份样本作白名单，模拟审核记录，不能推断任意公告。
+// 20、32 章。用人工核过的整份样本作白名单，模拟审核记录，不能推断任意公告。
 // 按资料库顺序读同一事项的最新版，旧编号、改过的内容和未核版本都不能放行。
 type Notice={id:string,topic:string,body:string}
 const plan={id:'1',topic:'南汀复牌',body:'下星期一复牌'}
