@@ -147,7 +147,7 @@ const checks = {
 assert.deepEqual(Object.keys(data).sort(), Object.keys(checks).sort())
 const name = process.argv[2]
 const selected = Object.entries(checks).filter(([key]) => !name || key === name)
-assert(selected.length, '未知练习，请查看先读我.md')
+assert(selected.length, '未知练习，请查看 README.md')
 for (const [key, run] of selected) {
   run()
   console.log('OK', key)

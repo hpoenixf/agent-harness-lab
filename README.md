@@ -4,7 +4,7 @@
 
 ## 随书练习
 
-- **小说《从前端老兵到 Agent 工程师》** · [按情节找投研助手练习](examples/journey/先读我.md)
+- **小说《从前端老兵到 Agent 工程师》** · [按情节找投研助手练习](00-journey/README.md)
 - <a id="book-labs"></a><a id="第一卷选一门语言"></a>**《从零构建 Agent Harness》第一卷** · [JavaScript 逐章练习](01-intro/README.md#book-labs) · [Python 逐章练习](python/README.md#按章动手) · <a id="map"></a><a id="search"></a><a id="mcp"></a>[查运行结果](01-intro/README.md#map)
 - **《从零构建 Agent Harness》第二卷** · [首次领题](02-practice/README.md#先跑第一行) · [按章找作业](02-practice/README.md#写到哪一章了) · [毕业设计](02-practice/graduation/README.md)
 
