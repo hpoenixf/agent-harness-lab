@@ -15,7 +15,7 @@ function carried(q:string, sent:string[]) {
 assert.deepEqual(carried('Q7',[]),[])
 assert.deepEqual(carried('Q7',['T9']),['T9'])
 
-// 第 14 章。来源只精确到分钟，时间在同一天、同一时区。
+// 第 12 章。来源只精确到分钟，时间在同一天、同一时区。
 function first(red:number,black:number) {
   return red===black?'分不出先后':red<black?'红豆':'黑豆'
 }
@@ -23,7 +23,7 @@ assert.equal(first(19*60,21*60),'红豆')
 assert.equal(first(19*60,18*60),'黑豆')
 assert.equal(first(19*60,19*60),'分不出先后')
 
-// 第 20 章。直答只能选现成词条；是否答对题另验。
+// 第 19 章。直答只能选现成词条；是否答对题另验。
 const cards = new Map([['halt','停牌是暂停交易。'],['resume','复牌是恢复交易。']])
 function direct(id:string) { return cards.get(id) ?? '查公告' }
 for (const s of ['下星期一复牌','下周第一个交易日就能买卖了','']) assert.equal(direct(s),'查公告')
@@ -39,7 +39,7 @@ const clarify=(slot:string)=>slot==='公司'?'您问的是哪家公司？':null
 assert.equal(clarify('公司'),'您问的是哪家公司？')
 assert.equal(clarify('下周一复牌，要提醒您吗？'),null)
 
-// 第 21、32 章。累计增幅不能充当单月增幅。只有查到相应月份才算。
+// 第 20、31 章。累计增幅不能充当单月增幅。只有查到相应月份才算。
 const sales={period:'一到九月',growth:20}
 const september={period:'九月',lastYear:50000,thisYear:45000}
 function septemberGrowth(source?:typeof september) {
@@ -51,7 +51,7 @@ assert.equal(septemberGrowth(),null)
 assert.equal(septemberGrowth({...september,period:sales.period}),null)
 assert.equal(septemberGrowth(september),-10)
 
-// 第 23 章。原件和摘要保留用途，重新组装时按本次用途和当前授权检查。
+// 第 22 章。原件和摘要保留用途，重新组装时按本次用途和当前授权检查。
 const history = [{id:'持仓',restricted:true},{id:'持仓摘要',restricted:true},{id:'公开公告',restricted:false}]
 function send(purpose:'挑题'|'读公告', granted:boolean) {
   return history.filter(x=>!x.restricted || (purpose==='挑题' && granted)).map(x=>x.id)
@@ -60,7 +60,7 @@ assert.deepEqual(send('挑题',true),['持仓','持仓摘要','公开公告'])
 assert.deepEqual(send('挑题',false),['公开公告'])
 assert.deepEqual(send('读公告',true),['公开公告'])
 
-// 第 32 章。复位测试追踪后必须实际处理下一份公告。
+// 第 31 章。复位测试追踪后必须实际处理下一份公告。
 const seen:string[]=[]
 let active=false
 function receive(id:string) { if(active) seen.push(id) }
@@ -94,38 +94,38 @@ assert(!active)
 checkPayment('到账','钱收齐了')
 assert.deepEqual(sent,['到账'])
 
-// 第 12、34 章。月销量来自本次获准查询的三份公告，不从模型回填的数据取。
+// 第 10、33 章。季末持股数来自本次获准查询的三份季报，不从模型回填的数据取。
 const rows = [
-  {id:'R0',date:'三月',company:'远帆汽车',cars:80000},
-  {id:'R1',date:'四月',company:'远帆汽车',cars:60000},
-  {id:'R2',date:'五月',company:'远帆汽车',cars:40000}
+  {id:'R0',date:'一季末',fund:'青豆',company:'澄川电气',shares:80000},
+  {id:'R1',date:'二季末',fund:'青豆',company:'澄川电气',shares:60000},
+  {id:'R2',date:'三季末',fund:'青豆',company:'澄川电气',shares:40000}
 ]
-const points=rows.map(({id,date,company,cars})=>({id,date,company,value:cars/10000}))
+const points=rows.map(({id,date,fund,company,shares})=>({id,date,fund,company,value:shares/10000}))
 type Chart={unit:string, data:typeof points}
 function valid({unit,data}:Chart) {
-  const scale=unit==='万辆'?10000:unit==='辆'?1:0
+  const scale=unit==='万股'?10000:unit==='股'?1:0
   return scale>0 && data.length===rows.length && rows.every((row,i)=>{
     const p=data[i]
-    return p?.id===row.id && p.date===row.date && p.company===row.company &&
-      Number.isFinite(p.value) && p.value*scale===row.cars
+    return p?.id===row.id && p.date===row.date && p.fund===row.fund && p.company===row.company &&
+      Number.isFinite(p.value) && p.value*scale===row.shares
   })
 }
 function report(first:Chart, repair:()=>Chart) {
   const chart=first.unit ? first : repair() // 只给缺单位的输入一次补填机会
-  return {text:rows.map(r=>r.cars/10000).join('、')+'万辆',source:'原公告',chart:valid(chart)}
+  return {text:rows.map(r=>r.shares/10000).join('、')+'万股',source:'原季报',chart:valid(chart)}
 }
-const ok={unit:'万辆',data:points}
+const ok={unit:'万股',data:points}
 const blank={...ok,unit:''}
 let retries=0
-const fallback={text:'8、6、4万辆',source:'原公告',chart:false}
+const fallback={text:'8、6、4万股',source:'原季报',chart:false}
 assert(report(blank,()=>ok).chart)
 assert.deepEqual(report(blank,()=>{retries++;return blank}),fallback)
 assert.equal(retries,1)
 const altered={...ok,data:points.map((p,i)=>i===2?{...p,value:6}:p)}
 assert.deepEqual(report(altered,()=>assert.fail('不能用补单位掩盖错数')),fallback)
 assert.deepEqual(report(blank,()=>altered),fallback)
-assert(valid({unit:'辆',data:points.map(p=>({...p,value:p.value*10000}))}))
-for(const change of [{id:'R1'},{company:'别家公司'},{date:'四月'}]) {
+assert(valid({unit:'股',data:points.map(p=>({...p,value:p.value*10000}))}))
+for(const change of [{id:'R1'},{company:'云浦新材'},{fund:'另一只基金'},{date:'二季末'}]) {
   assert(!valid({...ok,data:points.map((p,i)=>i===2?{...p,...change}:p)}))
 }
 
@@ -141,7 +141,7 @@ assert.deepEqual(refs('甲',1,2),[9])
 assert.deepEqual(refs('甲',2,2),[8])
 assert.deepEqual(refs('乙',1,2),[7])
 
-// 第 36 章。两个入口共用业务判断，重试同一委托只建一条。
+// 第 35 章。两个入口共用业务判断，重试同一委托只建一条。
 const created = new Map<string,{price:number,reminder:number}>()
 function submit(_entry:'手填'|'对话',id:string,allowed:boolean,price:number) {
   if (!allowed || !Number.isFinite(price) || price<=0) return '拒绝'
