@@ -39,7 +39,7 @@ const clarify=(slot:string)=>slot==='公司'?'您问的是哪家公司？':null
 assert.equal(clarify('公司'),'您问的是哪家公司？')
 assert.equal(clarify('下周一复牌，要提醒您吗？'),null)
 
-// 第 20、31 章。累计增幅不能充当单月增幅。只有查到相应月份才算。
+// 第 20、32 章。累计增幅不能充当单月增幅。只有查到相应月份才算。
 const sales={period:'一到九月',growth:20}
 const september={period:'九月',lastYear:50000,thisYear:45000}
 function septemberGrowth(source?:typeof september) {
@@ -60,7 +60,7 @@ assert.deepEqual(send('挑题',true),['持仓','持仓摘要','公开公告'])
 assert.deepEqual(send('挑题',false),['公开公告'])
 assert.deepEqual(send('读公告',true),['公开公告'])
 
-// 第 31 章。复位测试追踪后必须实际处理下一份公告。
+// 第 32 章。复位测试追踪后必须实际处理下一份公告。
 const seen:string[]=[]
 let active=false
 function receive(id:string) { if(active) seen.push(id) }
@@ -94,7 +94,7 @@ assert(!active)
 checkPayment('到账','钱收齐了')
 assert.deepEqual(sent,['到账'])
 
-// 第 10、33 章。季末持股数来自本次获准查询的三份季报，不从模型回填的数据取。
+// 第 10、34 章。季末持股数来自本次获准查询的三份季报，不从模型回填的数据取。
 const rows = [
   {id:'R0',date:'一季末',fund:'青豆',company:'澄川电气',shares:80000},
   {id:'R1',date:'二季末',fund:'青豆',company:'澄川电气',shares:60000},
@@ -141,7 +141,7 @@ assert.deepEqual(refs('甲',1,2),[9])
 assert.deepEqual(refs('甲',2,2),[8])
 assert.deepEqual(refs('乙',1,2),[7])
 
-// 第 35 章。两个入口共用业务判断，重试同一委托只建一条。
+// 第 36 章。两个入口共用业务判断，重试同一委托只建一条。
 const created = new Map<string,{price:number,reminder:number}>()
 function submit(_entry:'手填'|'对话',id:string,allowed:boolean,price:number) {
   if (!allowed || !Number.isFinite(price) || price<=0) return '拒绝'

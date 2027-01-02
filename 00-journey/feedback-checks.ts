@@ -13,7 +13,7 @@ assert.deepEqual(checkImport(exported), {noGuess:true, hasRule:true})
 assert.deepEqual(checkImport('[]'), {noGuess:true, hasRule:false})
 assert.deepEqual(checkImport(JSON.stringify([preference, guess])), {noGuess:false, hasRule:true})
 
-// 第 30 章，保留请求和答复两份记录。固定答复，单看它无法推断请求。
+// 第 31 章，保留请求和答复两份记录。固定答复，单看它无法推断请求。
 function request(file: string, task: '比基金' | '问金价') {
   const imported: string[] = JSON.parse(file)
   return {task, memory: task === '比基金' ? imported.filter(s => s === preference) : []}
@@ -27,7 +27,7 @@ assert.deepEqual(empty.input.memory,[])
 assert.deepEqual(request(exported,'问金价').memory,[])
 assert(!exported.includes(guess))
 
-// 第 33 章，把整套助手的表现和单换模型的对照分开。
+// 第 34 章，把整套助手的表现和单换模型的对照分开。
 type Setup = {model:string, engine:string, tools:string, fixture:string}
 function modelOnly(a: Setup, b: Setup) {
   return a.model !== b.model && a.engine === b.engine &&

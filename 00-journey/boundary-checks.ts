@@ -48,7 +48,7 @@ const canAsk=(balance:number,reserve:number,input:number,maxOutput:number)=>bala
 assert.equal(canAsk(10,4,3,4),false)
 assert.equal(canAsk(11,4,3,4),true)
 
-// 19、31 章。用人工核过的整份样本作白名单，模拟审核记录，不能推断任意公告。
+// 19、32 章。用人工核过的整份样本作白名单，模拟审核记录，不能推断任意公告。
 // 按资料库顺序读同一事项的最新版，旧编号、改过的内容和未核版本都不能放行。
 type Notice={id:string,topic:string,body:string}
 const plan={id:'1',topic:'南汀复牌',body:'下星期一复牌'}
@@ -74,7 +74,7 @@ for(const feed of [[first],[correction],[{...paid,body:correction.body}],[paid,c
 }
 assert.deepEqual(track([first,paid],'4'),[true,'已结束'])
 
-// 22、29 章。仍在排队的摘要按交付用途复核，记忆预览初始不勾选。
+// 22、30 章。仍在排队的摘要按交付用途复核，记忆预览初始不勾选。
 const grants=new Set(['持仓推荐','下载旧表'])
 const queue=[...grants]
 grants.delete('持仓推荐')
@@ -99,7 +99,7 @@ assert.deepEqual([recover(100,102),recover(105,102),recover(106,102),recover(200
 assert.deepEqual(['周一','周一','周二'].map(day=>enqueue.run('73',day).changes),[1,0,1])
 db.close()
 
-// 27 章。有序号的模拟行情，缺一笔就先等补齐。实际服务还需约定缺口超时怎么办。
+// 28 章。有序号的模拟行情，缺一笔就先等补齐。实际服务还需约定缺口超时怎么办。
 function crossings(ticks:number[][]){
   const buffer=new Map<number,number>()
   let next=1, previous=Infinity, count=0
